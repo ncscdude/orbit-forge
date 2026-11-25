@@ -14,13 +14,11 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | Repo guard passes | Not run | |
 | Packet frozen and tagged | Blocked | Waits on the three above |
 | Round 1 complete (3 models) | Blocked | |
-| PMO hosting answer (D1) | Open | |
+| PMO hosting answer (D1) | Open | Not blocking Round 1 (D7) |
 
 ## Open decisions
 | ID | Decision | Owner | Due |
 |---|---|---|---|
-| D2 | One document type list (canonicalizer spec vs ADR-010) | Robert | Before Round 2 |
-| D4 | ADR-009 approval | Maj Ruiz | Unscheduled |
 | D6 | rollbackScoring is not in the 17 MVP Actions. Keep it out of Round 2, or extend the MVP scope by ADR? | Robert | Before Round 2 |
 
 ## Closed decisions
@@ -29,6 +27,10 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | D5 | Git name and email on commits | Repo owner name and email set; used on the initial commit | 2026-11-24 |
 | D3 | Rating scale and per-option field in schema | Every reply rates every option with a whole number from 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
 | D1 | C7 weight vs hard no-go for Option C | Conditional gate. C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. Decided by Robert | 2026-11-24 |
+| D2 | One document type list (canonicalizer spec vs ADR-010) | Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Spec and ADR-010 edits still to do in their own repos. Decided by Robert | 2026-11-24 |
+| D4 | ADR-009 approval | Approved for EVAL-001. Recorded by Robert | 2026-11-24 |
+| D7 | Is the PMO hosting answer needed for Round 1? | No. Not blocking Round 1. The D1 gate on selecting Option C stays. Decided by Robert | 2026-11-24 |
+| D8 | POC requester | Maj Ruiz. Recorded by Robert | 2026-11-24 |
 
 ## Risks
 | ID | Risk | Mitigation |
@@ -40,4 +42,5 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 
 ## Blockers
 - Gemini step-6 pipeline list not captured.
-- PMO answers outstanding: hosting, file storage, models for PII, ATO inheritance.
+- PMO answers outstanding: hosting (not blocking Round 1, D7), file storage, models for PII, ATO inheritance.
+- Spec and ADR-010 not yet updated to the D2 document type list.

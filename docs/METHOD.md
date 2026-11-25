@@ -40,14 +40,13 @@ Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each
 
 ## Option C gate (D1)
 
-C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. Record it in the "PMO hosting answer (D1)" row in status/STATUS.md: Yes or No, with evidence. Check: while the row is open, the dashboard and report mark Option C "conditional: awaiting PMO hosting". The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
+C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. The answer is not needed for Round 1 (D7). Record it in the "PMO hosting answer (D1)" row in status/STATUS.md: Yes or No, with evidence. Check: while the row is open, the dashboard and report mark Option C "conditional: awaiting PMO hosting". The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
 
 ## Open items
 
-- Document type list: spec uses meeting, agenda, minutes, sop, checklist, report. ADR-010 starts from SOI, ROPs, SURF, ARMS, PSDM. Needs one list. Decision: Robert.
+- Document type list decided (D2, 2026-11-24). Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Still to do: update the spec and ADR-010 to this list in their own repos.
 - Confirm whether the NN classifier follows R1. Unverified.
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
-- ADR-009 needs Maj Ruiz approval.
 - Packet v2 schema must carry the D3 fields: option, rating 1 to 5, reason.
 
 ## Next step

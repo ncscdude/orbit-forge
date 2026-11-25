@@ -14,7 +14,7 @@
 | Person | Decision |
 |---|---|
 | Robert (ORBIT Gov Lead) | Freeze, tag, final option, ADR-011 |
-| Maj Ruiz | ADR-009 approval |
+| Maj Ruiz (POC requester) | ADR-009: approved for EVAL-001, 2026-11-24 |
 | Envision PMO | Hosting, storage, models for PII, ATO inheritance |
 | Security and data owners | Health screening, access |
 

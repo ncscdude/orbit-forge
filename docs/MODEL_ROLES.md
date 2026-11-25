@@ -12,7 +12,7 @@ Version 0.1 · 2026-11-24. Roles change the job, never the facts. All models rea
 | Check script | Mechanical rules: R1, R6, R7 (IDs), R9 | Judge quality |
 | Auditor agent (later) | Checks that rules were followed and nothing drifted | Pick a winner. Not defined yet. |
 | Robert | Freeze and tag the packet, save replies, decide, record ADR-011 | |
-| Maj Ruiz | Approves ADR-009 (MVP scope) | |
+| Maj Ruiz | POC requester. ADR-009 (MVP scope) approved for EVAL-001, 2026-11-24 | |
 | Envision PMO | Hosting, storage, models for PII, ATO inheritance | |
 
 ## Round flow

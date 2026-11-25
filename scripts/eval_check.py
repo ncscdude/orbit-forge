@@ -28,6 +28,8 @@ Reply file format: a header block, then the required YAML schema.
 Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
 emails, R9 same packet tag across a round and one reply per model per round. D3: every
 option has every criterion, each with a whole-number rating from 1 to 5 and a one-line reason.
+D1: Option C is scored but marked conditional until the PMO hosting answer is recorded in
+status/STATUS.md. The script lists scores; it never selects an option.
 Files under a _rejected/ folder (failed replies, kept verbatim) are skipped.
 Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
@@ -38,6 +40,8 @@ WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # D3, decided
 OPTIONS = {"A", "B", "C"}
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
+HOSTING_ROW = re.compile(r"^\|[ \t]*PMO hosting answer \(D1\)[ \t]*\|[ \t]*(\w*)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
+STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "status", "STATUS.md")
 REJECTED = "_rejected"   # folder of failed replies, skipped
 CONFIDENCE = {"low", "medium", "high"}
 NO_REASON = {"", "|", "|-", "|+", ">", ">-", ">+"}   # empty, or a multi-line block instead of one line
@@ -164,11 +168,29 @@ def total(scores, opt):
     return round(sum(scores[(opt, c)] * w for c, w in WEIGHTS.items()) / (RATING_MAX * 100) * 100, 1)
 
 
+def option_c_status(path):
+    """D1 gate. Fails closed: clears only on exactly one Yes row with evidence."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            found = HOSTING_ROW.findall(fh.read())
+    except OSError:
+        found = []
+    if len(found) == 1 and found[0][1]:
+        answer = found[0][0].lower()
+        if answer == "yes":
+            return ""
+        if answer == "no":
+            return "not selectable: PMO hosting answer is no"
+    return "conditional: awaiting PMO hosting"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evals", default="evals")
     ap.add_argument("--out", default="dashboard")
+    ap.add_argument("--status", default=STATUS_FILE)
     a = ap.parse_args()
+    c_status = option_c_status(a.status)
     files = sorted(glob.glob(os.path.join(a.evals, "**", "*.md"), recursive=True))
     files = [f for f in files if REJECTED not in os.path.relpath(f, a.evals).split(os.sep)]
     if not files:
@@ -204,11 +226,12 @@ def main():
             t = total(scores, opt)
             row = {"round": hdr["round"], "model": hdr["model"], "option": opt,
                    "recommended": "yes" if opt == rec else "", "weighted_pct": "" if t is None else t,
+                   "option_status": c_status if opt == "C" else "",
                    "source_file": f}
             for c in WEIGHTS:
                 row[c] = scores.get((opt, c), "")
             rows.append(row)
-    cols = ["round", "model", "option", "recommended", "weighted_pct"] + list(WEIGHTS) + ["source_file"]
+    cols = ["round", "model", "option", "recommended", "weighted_pct", "option_status"] + list(WEIGHTS) + ["source_file"]
     with open(os.path.join(a.out, "EVAL-001-dashboard.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
@@ -222,9 +245,11 @@ def main():
     for e in tag_errs:
         L.append(f"\n**FAIL** {e}")
     L += ["", "## Weighted score by model and option (percent of max; failed files excluded)", "",
-          "| Round | Model | Option | Recommended | Weighted % |", "|---|---|---|---|---|"]
+          "| Round | Model | Option | Recommended | Weighted % | Status |", "|---|---|---|---|---|---|"]
     for r in rows:
-        L.append(f"| {r['round']} | {r['model']} | {r['option']} | {r['recommended']} | {r['weighted_pct']} |")
+        L.append(f"| {r['round']} | {r['model']} | {r['option']} | {r['recommended']} | {r['weighted_pct']} | {r['option_status']} |")
+    if c_status:
+        L.append(f"\nOption C: {c_status}. Scored, but must not be selected (D1).")
     L += ["", "## Spread per criterion (max minus min rating across models, same option)", "",
           "| Round | Option | " + " | ".join(WEIGHTS) + " |", "|---|---|" + "---|" * len(WEIGHTS)]
     for rd in sorted({r["round"] for r in rows}):

@@ -38,6 +38,10 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field. Check: scripts/eval_check.py gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, a score that is not a whole number, or a missing reason. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check skips evals/_rejected/.
 
+## Option C gate (D1)
+
+C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. Record it in the "PMO hosting answer (D1)" row in status/STATUS.md: Yes or No, with evidence. Check: while the row is open, the dashboard and report mark Option C "conditional: awaiting PMO hosting". The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
+
 ## Open items
 
 - Document type list: spec uses meeting, agenda, minutes, sop, checklist, report. ADR-010 starts from SOI, ROPs, SURF, ARMS, PSDM. Needs one list. Decision: Robert.
@@ -45,7 +49,6 @@ Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
 - ADR-009 needs Maj Ruiz approval.
 - Packet v2 schema must carry the D3 fields: option, rating 1 to 5, reason.
-- C7 weight (5%) versus a hard no-go for Option C when the PMO hosting answer is missing. Decision: Robert.
 
 ## Next step
 

@@ -581,6 +581,7 @@ Keep product specifications separate from evaluation artifacts. Product specific
 6. Validate each reply against the 21-rating rule before treating it as a result.
 7. Do not alter product specs or ADRs until the applicable round is complete and the decision owner reviews the evidence.
 8. The decision owner makes the final selection and records it in ADR-011.
+9. EVAL-001 evaluators run inside AFNET only. The source export does not go to any model outside AFNET without a recorded release decision.
 
 ## Standard Evaluator Prompt
 

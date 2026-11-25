@@ -20,14 +20,16 @@ Reply file format: a header block, then the required YAML schema.
     criteria_assessment:
       - option: "A"            # required (D3)
         criterion_id: "C1"
-        rating: 4              # 1 to 5 (D3)
+        rating: 4              # whole number, 1 to 5 (D3)
         reason: "One line."    # required (D3)
         evidence_status: "assumption"
     ```
 
 Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
 emails, R9 same packet tag across a round and one reply per model per round. D3: every
-option has every criterion, each with a rating from 1 to 5 and a one-line reason. Names (R7) cannot be detected by script: review by hand.
+option has every criterion, each with a whole-number rating from 1 to 5 and a one-line reason.
+Files under a _rejected/ folder (failed replies, kept verbatim) are skipped.
+Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
 """
 import argparse, csv, glob, os, re, sys
@@ -36,6 +38,7 @@ WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # D3, decided
 OPTIONS = {"A", "B", "C"}
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
+REJECTED = "_rejected"   # folder of failed replies, skipped
 CONFIDENCE = {"low", "medium", "high"}
 NO_REASON = {"", "|", "|-", "|+", ">", ">-", ">+"}   # empty, or a multi-line block instead of one line
 ID_PATTERNS = {
@@ -142,6 +145,9 @@ def check_file(path):
         if not RATING_MIN <= r <= RATING_MAX:
             errs.append(f"{opt}/{cid}: rating {r:g} outside {RATING_MIN} to {RATING_MAX} (D3)")
             continue
+        if r != int(r):
+            errs.append(f"{opt}/{cid}: rating {r:g} is not a whole number (D3)")
+            continue
         scores[(opt, cid)] = r
     for opt in sorted(OPTIONS):
         missing = [c for c in WEIGHTS if (opt, c) not in seen]
@@ -164,6 +170,7 @@ def main():
     ap.add_argument("--out", default="dashboard")
     a = ap.parse_args()
     files = sorted(glob.glob(os.path.join(a.evals, "**", "*.md"), recursive=True))
+    files = [f for f in files if REJECTED not in os.path.relpath(f, a.evals).split(os.sep)]
     if not files:
         print(f"No reply files under {a.evals}/")
         return 1

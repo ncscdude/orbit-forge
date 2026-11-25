@@ -36,7 +36,7 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 ## Reply format (D3)
 
-Every reply rates every option (A, B, C) from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field. Check: scripts/eval_check.py gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, or a missing reason. Fix: keep the saved reply verbatim (R9) and rerun that model in a fresh chat on the same tag.
+Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field. Check: scripts/eval_check.py gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, a score that is not a whole number, or a missing reason. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check skips evals/_rejected/.
 
 ## Open items
 

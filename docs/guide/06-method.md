@@ -23,6 +23,9 @@ Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each
 ## Option C gate (D1)
 C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded in the packet (FS-01). Until then the dashboard marks it "conditional: awaiting PMO hosting".
 
+## Option B gate (packet v2.1)
+Option B is rated in Round 1. It can't be selected until the PMO authorizes custom Workshop widgets with evidence, unless the evaluator shows B meets the EVAL-001 boundary without custom widgets. Recommending B needs FS-13 evidence or `option_b_basis`; a basis alone is flagged for human review.
+
 ## The five-step loop for any task
 1. Say the goal and the stop condition.
 2. Do one step.

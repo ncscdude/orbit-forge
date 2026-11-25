@@ -48,12 +48,20 @@ Reply review: before a reply is saved in this repo, a human reads it for record 
 
 C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. The answer is not needed for Round 1 (D7). The packet's FS-01 row is the only source; status/STATUS.md points to it. Record it there by setting the label to `verified` and starting the last cell "Evidence: Yes," or "Evidence: No," with the evidence. A recorded answer is a new packet version and a new tag, never an edit to a tagged packet; update the version in scripts/eval_check.py to match. Check: until FS-01 says Yes, the dashboard and report mark Option C "conditional: awaiting PMO hosting" (or "not selectable" on No), and a reply that recommends C is a FAIL. The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
 
+## Option B gate
+
+Option B is rated in Round 1. It can't be selected until the PMO authorizes custom Workshop widgets with evidence, unless the evaluator shows B meets the EVAL-001 boundary without custom widgets. Record PMO authorization in the packet's FS-13 row the same way as FS-01. If recommended_option is "B", the reply must include option_b_basis: either "FS-13 evidence" or a one-line reason B meets the boundary without custom widgets. Check: scripts/eval_check.py gives FAIL when B is recommended with neither FS-13 evidence nor a basis. With only a basis it prints "REVIEW: human must confirm the no-custom-widget case". Fix: rerun the model, or have a human confirm or reject the basis.
+
+## Same revision
+
+Every evaluator in a round receives the same packet revision and source export, identified by the SHA-256 values in packet/MANIFEST.md. Check: the SHA-256 of each file matches packet/MANIFEST.md. Fix: replace the file from the tag.
+
 ## Open items
 
 - Document type list decided (D2, 2026-11-24). Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - Confirm whether the NN classifier follows R1. Unverified.
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
-- Done 2026-11-25: packet v2 carries the D3 fields, and the Gemini handoff is in the packet.
+- Done 2026-11-25: packet v2.1 carries the D3 fields, and the Gemini handoff is in the packet.
 
 ## Next step
 

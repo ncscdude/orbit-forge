@@ -7,9 +7,9 @@ date: 2026-11-25
 ```yaml
 evaluation_id: "EVAL-001"
 evaluator:
-  packet_version: "v2-2026-11-24"
+  packet_version: "v2.1-2026-11-25"
   repository_baseline: "orbit-helios main a29d89d"
-recommended_option: "B"
+recommended_option: "A"
 confidence: "0.87"
 option_criterion_ratings:
   - option: "A"

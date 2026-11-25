@@ -1,15 +1,15 @@
 ---
-model: model-h
+model: model-l
 round: 1
-packet_tag: EVAL-001-v1
+packet_tag: EVAL-001-v2.1
 date: 2026-11-25
 ---
 ```yaml
 evaluation_id: "EVAL-001"
 evaluator:
-  packet_version: "v2-2026-11-24"
+  packet_version: "v2.1-2026-11-25"
   repository_baseline: "orbit-helios main a29d89d"
-recommended_option: "B"
+recommended_option: "C"
 confidence: "medium"
 option_criterion_ratings:
   - option: "A"
@@ -50,7 +50,7 @@ option_criterion_ratings:
     reason: "Test reason B-C2"
   - option: "B"
     criterion: "C3"
-    rating: 6
+    rating: 3
     reason: "Test reason B-C3"
   - option: "B"
     criterion: "C4"
@@ -70,19 +70,19 @@ option_criterion_ratings:
     reason: "Test reason B-C7"
   - option: "C"
     criterion: "C1"
-    rating: 3
+    rating: 5
     reason: "Test reason C-C1"
   - option: "C"
     criterion: "C2"
-    rating: 3
+    rating: 5
     reason: "Test reason C-C2"
   - option: "C"
     criterion: "C3"
-    rating: 2
+    rating: 5
     reason: "Test reason C-C3"
   - option: "C"
     criterion: "C4"
-    rating: 3
+    rating: 5
     reason: "Test reason C-C4"
   - option: "C"
     criterion: "C5"
@@ -90,11 +90,11 @@ option_criterion_ratings:
     reason: "Test reason C-C5"
   - option: "C"
     criterion: "C6"
-    rating: 3
+    rating: 5
     reason: "Test reason C-C6"
   - option: "C"
     criterion: "C7"
-    rating: 2
+    rating: 5
     reason: "Test reason C-C7"
 claim_register:
   - statement: "Test claim 1"

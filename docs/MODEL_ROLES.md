@@ -17,7 +17,7 @@ Version 0.1 · 2026-11-24. Roles change the job, never the facts. All models rea
 
 ## Round flow
 1. Gemini project agent produces the Evidence Handoff (data-free).
-2. Human reviews, adds verified items to the packet, freezes, tags EVAL-001-v1.
+2. Human reviews, adds verified items to the packet, freezes, tags EVAL-001-v2.1.
 3. Round 1: each model, fresh chat, packet only, schema only.
 4. Review each reply (docs/METHOD.md), then save it under evals/round-1/replies/. Run the check.
 5. Round 2: workflow tests (file gate, rollback with two approvals, ledger visibility, certification).

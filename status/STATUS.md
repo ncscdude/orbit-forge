@@ -8,13 +8,14 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 ## Gates
 | Gate | Status | Evidence |
 |---|---|---|
-| Packet v2 returned by ChatGPT | Closed | packet/, packet v2-2026-11-24, added 2026-11-25 |
+| Packet v2 returned by ChatGPT | Closed | Added 2026-11-25; superseded by v2.1-2026-11-25 in packet/ |
 | Gemini Evidence Handoff received | Closed | packet/gemini-handoff.yaml, with review notes in the packet, 2026-11-25 |
 | STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1) |
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
-| Packet frozen and tagged | Closed | Tag EVAL-001-v1 on 312799a, 2026-11-25 |
+| Packet frozen and tagged | Closed | Tag EVAL-001-v2.1, 2026-11-25. Replaces EVAL-001-v1 (312799a) for Round 1 |
 | Round 1 complete (3 models) | Open | Next. Inside AFNET only |
 | PMO hosting answer (D1) | See packet FS-01 | Not blocking Round 1 (D7) |
+| PMO custom Workshop widget authorization | See packet FS-13 | Not blocking Round 1 |
 
 ## Open decisions
 | ID | Decision | Owner | Due |
@@ -42,5 +43,5 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 
 ## Blockers
 - No longer a blocker 2026-11-25: Gemini step-6 pipeline list. BF-001 is superseded and is not evaluation evidence (packet status line).
-- PMO answers outstanding: hosting (not blocking Round 1, D7), file storage, models for PII, ATO inheritance.
+- PMO answers outstanding: hosting (not blocking Round 1, D7), custom Workshop widgets (FS-13), file storage, models for PII, ATO inheritance.
 - Done 2026-11-24, no longer a blocker: spec and ADR-010 updated to the D2 document type list in orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).

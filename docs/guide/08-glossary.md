@@ -29,6 +29,6 @@
 | Roster rule | Who is eligible for a board. |
 | Slice | One build step with one failure mode and one test. |
 | STATE.md | Current status in orbit-helios. |
-| Tag | A fixed named commit, for example EVAL-001-v1. Never moves. |
+| Tag | A fixed named commit, for example EVAL-001-v2.1. Never moves. |
 | Workshop | Palantir's low-code app builder. |
 | WARN | Needs a human. Not a pass. |

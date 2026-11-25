@@ -1,6 +1,6 @@
-# ORBIT Helios Multi Model Deployment Reevaluation Packet v2
+# ORBIT Helios Multi Model Deployment Reevaluation Packet v2.1
 
-**Date:** 2026-11-24  
+**Date:** 2026-11-25  
 **Evaluation ID:** EVAL-001  
 **Purpose:** Governed comparison plan for Workshop, hybrid Envision, and custom React deployment approaches.
 
@@ -19,6 +19,18 @@
 | 9 | Uses `ncscdude/orbit-envision`, branch `mvp-scope`, as the fictional-data UX and interaction reference. |
 | 10 | Marked `rollbackScoring` as outside the 17 MVP Actions. Its Round 2 treatment is an `open_decision`; no rollback test is mandatory unless the decision owner adds it to EVAL-001 scope. |
 | 11 | Added an empty Evidence Handoff (Gemini) placeholder. It must be completed only after review; this packet does not invent its content. |
+
+## Change Log for v2.1
+
+| Item | Edit incorporated |
+|---|---|
+| a | Added FS-13: PMO authorization for custom Workshop widgets in Envision. |
+| b | Added the Option B selection gate. |
+| c | Stated that ADR-001's front-end choice is not binding for EVAL-001 until ADR-011. |
+| d | Added the no-go statement on Phase B, a pilot, data onboarding, and scope expansion. |
+| e | Added source precedence for the frozen packet. |
+| f | Added the same-revision rule and packet/MANIFEST.md. |
+| g | Added the `option_b_basis` reply field, required when Option B is recommended. |
 
 ## Purpose
 
@@ -56,6 +68,10 @@ Before issuing the frozen source packet, add a dated status line describing any 
 | B. Hybrid Envision | Use Workshop for standard dashboards and workflows; use custom widgets only for specialized interactions; use bounded agents for advisory assistance. | Balances speed, governance, and tailored user experience. | Requires clear interfaces between widgets, Actions, security controls, and agent tools. |
 | C. Custom React application | Build the ORBIT React application against Envision identity and data adapters through the OSDK. | Highest flexibility and closest demo parity. | Hosting, ATO, sustainment, and integration complexity. |
 
+### Option B selection gate
+
+Option B is rated in Round 1. It can't be selected until the PMO authorizes custom Workshop widgets with evidence, unless the evaluator shows B meets the EVAL-001 boundary without custom widgets.
+
 ### Option C selection gate
 
 Option C **must be rated in Round 1** using the same C1–C7 rubric as Options A and B. The PMO hosting answer is **not required to conduct Round 1**.
@@ -78,6 +94,7 @@ Option C **cannot be selected** as EVAL-001's recommended deployment approach un
 - Tests use structural IDs and numbers only. Do not use names, person attributes, records, or other fictional personnel fixtures.
 - Decision Event summaries and payloads never hold score values.
 - Production audit authority is create-only Decision Events plus the platform Action log. Hash-chain parity with the demo is not an evaluation criterion.
+- EVAL-001 and ADR-011 do not authorize Phase B, a pilot, data onboarding, or any scope expansion.
 
 ## Fact Labels
 
@@ -376,10 +393,11 @@ evaluator:
   model: ""
   environment: ""
   date: ""
-  packet_version: "v2-2026-11-24"
+  packet_version: "v2.1-2026-11-25"
   repository_baseline: "orbit-helios main a29d89d"
 
 recommended_option: "A | B | C | no_selection"
+option_b_basis: ""   # required if recommended_option is "B"; see output validation rule 11
 option_selection_status:
   option_a: "eligible | ineligible | unknown"
   option_b: "eligible | ineligible | unknown"
@@ -426,14 +444,21 @@ recommended_next_step: ""
 8. `verified` claims must identify a source. A source-free `verified` claim is a **FAIL** and must be relabeled before acceptance.
 9. A response outside this schema is informal commentary, not an EVAL-001 result.
 10. Recommending Option C is a **FAIL** unless this packet records PMO hosting evidence (FS-01).
+11. If recommended_option is "B", the reply must include option_b_basis: either "FS-13 evidence" or a one-line reason B meets the boundary without custom widgets.
 
 ## Required Source Manifest
 
 Every evaluator receives the same source packet. A filename list is not enough: attach the files or provide a single approved export that contains their full contents. The approved export is `packet/sources-a29d89d.md` (orbit-helios main a29d89d).
 
+Every evaluator in a round receives the same packet revision and source export, identified by the SHA-256 values in packet/MANIFEST.md.
+
+This frozen packet outranks older instructions, prompts, and project notes where they differ.
+
+For EVAL-001 only, ADR-001's front-end choice is not binding until ADR-011. Its other principles stay in effect.
+
 ```yaml
 evaluation_id: "EVAL-001"
-packet_version: "v2-2026-11-24"
+packet_version: "v2.1-2026-11-25"
 source_owner_repository: "orbit-helios"
 evaluation_results_repository: "orbit-forge"
 
@@ -526,6 +551,7 @@ The following items are not verified. An evaluator must preserve the listed labe
 | FS-10 | Progress inside AFNET code space after 2026-11-12 | Resolved 2026-11-25 (was `unknown`) | Dated status line added under "Baseline update required before Round 1". |
 | FS-11 | Inclusion of `rollbackScoring` in Round 2 | `open_decision` | Not among the 17 EVAL-001 Actions. Apply ADR-006 only if the decision owner adds it to EVAL-001 scope. |
 | FS-12 | Gemini Evidence Handoff content | Resolved 2026-11-25 (was `unknown`) | Handoff added under "Evidence Handoff (Gemini)" with review notes. |
+| FS-13 | PMO authorization for custom Workshop widgets in Envision. | `open_decision` | Evidence: none recorded. |
 
 ## Explicit Evaluation Exclusions
 
@@ -540,7 +566,8 @@ The following items are not verified. An evaluator must preserve the listed labe
 ```text
 orbit-forge/
 ├── packet/
-│   ├── EVAL-001_ORBIT_Helios_Multi_Model_Deployment_Reevaluation_Packet_v2_2026-11-24.md
+│   ├── EVAL-001_ORBIT_Helios_Multi_Model_Deployment_Reevaluation_Packet_v2.1_2026-11-25.md
+│   ├── MANIFEST.md
 │   ├── gemini-handoff.yaml
 │   └── sources-a29d89d.md
 └── evals/
@@ -567,7 +594,7 @@ orbit-helios/
     └── ADR-011-multi-model-deployment-reevaluation.md
 ```
 
-Store the packet, the Gemini handoff and the source export in `orbit-forge/packet/`, and the manifest and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
+Store the packet, its MANIFEST.md, the Gemini handoff and the source export in `orbit-forge/packet/`, and the manifest and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
 
 Keep product specifications separate from evaluation artifacts. Product specifications define what ORBIT must do. Evaluation files compare methods of building ORBIT. ADRs record human-approved decisions.
 
@@ -593,9 +620,11 @@ approvals, data sources, policies, controls, or test results. Label every claim 
 verified, assumption, proposal, open_decision, or unknown. A verified claim must
 include its source.
 
-Evaluate Options A, B, and C using the locked EVAL-001 v2 rubric. Rate every option
+Evaluate Options A, B, and C using the locked EVAL-001 v2.1 rubric. Rate every option
 on every criterion C1 through C7. Use a whole-number rating from 1 through 5 and a
 one-line reason for every rating. There must be exactly 21 ratings.
+
+Apply the Option B selection gate and the option_b_basis rule in this packet.
 
 Option C must be rated in Round 1 even if PMO hosting evidence is absent. If absent,
 mark Option C as selection_pending_pmo_hosting_evidence. Do not recommend Option C as

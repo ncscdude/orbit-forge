@@ -12,14 +12,15 @@ Reply file format: a header block, then the required YAML schema.
     ---
     model: gemini
     round: 1
-    packet_tag: EVAL-001-v1
+    packet_tag: EVAL-001-v2.1
     date: 2026-11-25
     ---
     ```yaml
     evaluation_id: "EVAL-001"
     evaluator:
-      packet_version: "v2-2026-11-24"   # packet edition; packet_tag above is the git tag
+      packet_version: "v2.1-2026-11-25"   # packet edition; packet_tag above is the git tag
     recommended_option: "B"             # A, B, C or no_selection
+    option_b_basis: "One line."         # optional; needed to recommend B without FS-13 evidence
     confidence: "medium"
     option_criterion_ratings:           # exactly 21 entries, exactly these four fields (D3)
       - option: "A"
@@ -39,6 +40,9 @@ and reason: a whole-number rating from 1 to 5 and a one-line reason.
 D1: the packet's FS-01 row is the only source for the PMO hosting answer. It counts as recorded when
 the row is labeled `verified` and its last cell starts "Evidence: Yes," or "Evidence: No," with the
 evidence after it. Until it is Yes, Option C is marked not selectable and recommending C is a FAIL.
+Option B: recommending B is a FAIL unless FS-13 is recorded as Yes the same way, or option_b_basis gives a
+one-line reason. With only a reason, the reply gets a REVIEW note for a human; "FS-13 evidence" is not a
+reason while FS-13 has none.
 A reply (an .md with a reply header) under evals/round-N/ but outside replies/ is a FAIL.
 The script lists scores; it never selects an option.
 Names (R7) cannot be detected by script: review by hand.
@@ -55,12 +59,13 @@ WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # D3, decided
 OPTIONS = {"A", "B", "C"}
 RECOMMEND = OPTIONS | {"no_selection"}
-PACKET_VERSION = "v2-2026-11-24"   # not the git tag (packet_tag in the header)
+PACKET_VERSION = "v2.1-2026-11-25"   # not the git tag (packet_tag in the header)
 ENTRIES = len(OPTIONS) * len(WEIGHTS)
 FIELDS = {"option", "criterion", "rating", "reason"}
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
-PACKET_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packet", "EVAL-001_*_Packet_v2_*.md")
-PACKET_HOSTING_ROW = re.compile(r"^\|[ \t]*FS-01[ \t]*\|[^|\n]*\|[ \t]*([^|\n]*?)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
+PACKET_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packet", "EVAL-001_*_Packet_v2.1_*.md")
+PACKET_ROW = r"^\|[ \t]*%s[ \t]*\|[^|\n]*\|[ \t]*([^|\n]*?)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|"
+REVIEW_B = "REVIEW: human must confirm the no-custom-widget case"
 CONFIDENCE = {"low", "medium", "high"}
 ID_PATTERNS = {
     "10-digit ID": re.compile(r"\b\d{10}\b"),
@@ -143,7 +148,7 @@ def maps(data, key, errs):
     return [x if isinstance(x, dict) else {} for x in v]
 
 
-def check_file(path, c_evidence):
+def check_file(path, c_evidence, b_evidence):
     errs, warns = [], []
     with open(path, encoding="utf-8-sig") as fh:
         text = fh.read()
@@ -166,6 +171,14 @@ def check_file(path, c_evidence):
         errs.append(f"recommended_option '{rec}' not in A/B/C/no_selection")
     if rec == "C" and not c_evidence:
         errs.append("recommends C without PMO hosting evidence in the packet (D1)")
+    if rec == "B" and not b_evidence:
+        basis = text_of(data.get("option_b_basis"))
+        if not basis or "\n" in basis:
+            errs.append("recommends B without FS-13 evidence or a one-line option_b_basis")
+        elif basis.rstrip(".").lower() == "fs-13 evidence":
+            errs.append("option_b_basis cites FS-13 evidence, but the packet records none")
+        else:
+            warns.append(REVIEW_B)
     evaluator = data.get("evaluator")
     if not isinstance(evaluator, dict) or evaluator.get("packet_version") != PACKET_VERSION:
         errs.append(f"packet_version is not {PACKET_VERSION}")
@@ -224,21 +237,27 @@ def total(scores, opt):
     return round(sum(scores[(opt, c)] * w for c, w in WEIGHTS.items()) / (RATING_MAX * 100) * 100, 1)
 
 
-def option_c_status(pattern):
-    """D1 gate, from the packet's FS-01 row only. Fails closed: "" only on one verified Yes with evidence."""
+def packet_answer(pattern, row_id):
+    """Yes or No from one packet row, else "". Fails closed: one packet, one row, verified, with evidence."""
     paths = glob.glob(pattern)
     found = []
     if len(paths) == 1:
         try:
             with open(paths[0], encoding="utf-8") as fh:
-                found = PACKET_HOSTING_ROW.findall(fh.read())
+                found = re.findall(PACKET_ROW % row_id, fh.read(), re.M)
         except (OSError, UnicodeDecodeError):
             found = []
     if len(found) == 1 and found[0][0].strip("`") == "verified":
         m = re.match(r"Evidence:\s*(Yes|No)\s*,\s*\S", found[0][1])
         if m:
-            return "" if m.group(1) == "Yes" else "not selectable: PMO hosting answer is no"
-    return "conditional: awaiting PMO hosting"
+            return m.group(1)
+    return ""
+
+
+def option_c_status(pattern):
+    """D1 gate, from the packet's FS-01 row only."""
+    return {"Yes": "", "No": "not selectable: PMO hosting answer is no"}.get(
+        packet_answer(pattern, "FS-01"), "conditional: awaiting PMO hosting")
 
 
 def misplaced_replies(evals):
@@ -262,6 +281,7 @@ def main():
     ap.add_argument("--packet", default=PACKET_GLOB)
     a = ap.parse_args()
     c_status = option_c_status(a.packet)
+    b_evidence = packet_answer(a.packet, "FS-13") == "Yes"
     misplaced = misplaced_replies(a.evals)
     files = sorted(glob.glob(os.path.join(a.evals, "round-[1-3]", "replies", "*.md")))
     if not files and not misplaced:
@@ -269,7 +289,7 @@ def main():
         return 1
     results, failed = [], bool(misplaced)
     for f in files:
-        hdr, rec, scores, errs, warns = check_file(f, not c_status)
+        hdr, rec, scores, errs, warns = check_file(f, not c_status, b_evidence)
         results.append((f, hdr, rec, scores, errs, warns))
         failed |= bool(errs)
     by_reply = {}
@@ -311,10 +331,13 @@ def main():
     L = ["# EVAL-001 check report", "", "Generated by scripts/eval_check.py. Do not hand-edit.", "",
          "| File | Model | Round | Result | Notes |", "|---|---|---|---|---|"]
     for f, hdr, rec, scores, errs, warns in results:
-        res = "FAIL" if errs else ("WARN" if warns else "PASS")
+        res = "FAIL" if errs else "PASS"
         L.append(f"| {f} | {hdr.get('model','?')} | {hdr.get('round','?')} | {res} | {'; '.join(errs + warns) or ''} |")
     for f in misplaced:
         L.append(f"| {f} | ? | ? | FAIL | reply is outside evals/round-N/replies/ |")
+    for f, hdr, rec, scores, errs, warns in results:
+        for w in warns:
+            L.append(f"\n**{w}** ({hdr.get('model', '?')})")
     for e in tag_errs:
         L.append(f"\n**FAIL** {e}")
     L += ["", "## Weighted score by model and option (percent of max; failed files excluded)", "",

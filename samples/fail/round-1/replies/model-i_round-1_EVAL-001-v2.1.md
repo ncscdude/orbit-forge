@@ -1,21 +1,20 @@
 ---
-model: model-t
+model: model-i
 round: 1
-packet_tag: EVAL-001-v1
+packet_tag: EVAL-001-v2.1
 date: 2026-11-25
 ---
 ```yaml
 evaluation_id: "EVAL-001"
 evaluator:
-  packet_version: "v2-2026-11-24"
+  packet_version: "v2.1-2026-11-25"
   repository_baseline: "orbit-helios main a29d89d"
-recommended_option: "B"
+recommended_option: "A"
 confidence: "medium"
 option_criterion_ratings:
   - option: "A"
     criterion: "C1"
     rating: 3
-    rating: 4
     reason: "Test reason A-C1"
   - option: "A"
     criterion: "C2"
@@ -56,7 +55,6 @@ option_criterion_ratings:
   - option: "B"
     criterion: "C4"
     rating: 4
-    reason: "Test reason B-C4"
   - option: "B"
     criterion: "C5"
     rating: 4

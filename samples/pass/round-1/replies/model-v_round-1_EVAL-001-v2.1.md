@@ -1,15 +1,16 @@
 ---
-model: model-m
+model: model-v
 round: 1
-packet_tag: EVAL-001-v1
+packet_tag: EVAL-001-v2.1
 date: 2026-11-25
 ---
 ```yaml
 evaluation_id: "EVAL-001"
 evaluator:
-  packet_version: "v2-2026-11-24"
+  packet_version: "v2.1-2026-11-25"
   repository_baseline: "orbit-helios main a29d89d"
-recommended_option: "no_selection"
+recommended_option: "B"
+option_b_basis: "Test reason: B meets the boundary with standard widgets only"
 confidence: "medium"
 option_criterion_ratings:
   - option: "A"

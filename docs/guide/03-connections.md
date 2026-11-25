@@ -43,7 +43,7 @@ File arrives, gets renamed to the canonical standard, typed and checked: PASS, W
 ## Build and decision loop (orbit-forge)
 ```mermaid
 flowchart LR
-  H[Gemini evidence handoff] --> P[Frozen packet<br/>tag EVAL-001-v1]
+  H[Gemini evidence handoff] --> P[Frozen packet<br/>tag EVAL-001-v2.1]
   P --> R1[Round 1<br/>3 models, fresh chats]
   R1 --> CK[eval_check.py]
   CK --> DB[Dashboard and report]

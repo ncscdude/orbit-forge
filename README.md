@@ -7,7 +7,7 @@ Holds the EVAL-001 evaluation, the shared method (docs/METHOD.md), and the dashb
 |---|---|
 | docs/METHOD.md | Shared rules R1 to R12, each with a check and a fix |
 | AGENTS.md | Rules every model and agent follows in this repo |
-| packet/ | EVAL-001 packet v2 and the Gemini handoff (frozen when tagged EVAL-001-v1) |
+| packet/ | EVAL-001 packet v2, the Gemini handoff and the orbit-helios source export (frozen when tagged EVAL-001-v1) |
 | evals/round-1 .. round-3 | replies/: one verbatim reply file per model per round. Only these are checked |
 | dashboard/ | Generated output. Never hand-edit |
 | scripts/eval_check.py | Validates reply files, runs mechanical checks, rebuilds dashboard |
@@ -37,7 +37,7 @@ Reads evals/round-N/replies/, writes dashboard/EVAL-001-dashboard.csv and dashbo
 
 ## Self-test
     python3 scripts/eval_check.py --evals samples/pass --out ../eval-selftest    # expect PASS
-    python3 scripts/eval_check.py --evals samples/fail --out ../eval-selftest    # expect FAIL (planted: rating 9, numeric confidence, wrong tag, duplicate reply, missing option, criterion, score or reason, score out of range, score not whole, extra field, duplicate rating, wrong packet_version, verified claim without a source, recommends C without PMO evidence, invalid YAML, repeated field)
+    python3 scripts/eval_check.py --evals samples/fail --out ../eval-selftest    # expect FAIL (planted: rating 9, numeric confidence, wrong tag, duplicate reply, missing option, criterion, score or reason, score out of range, score not whole, extra field, duplicate rating, wrong packet_version, verified claim without a source, recommends C without PMO evidence, invalid YAML, repeated field, reply outside replies/)
 
 `--out` keeps sample results out of dashboard/.
 

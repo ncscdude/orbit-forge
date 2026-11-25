@@ -14,7 +14,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
 | Packet frozen and tagged | Open | Next: privacy check, push, tag EVAL-001-v1 |
 | Round 1 complete (3 models) | Blocked | Waits on tag EVAL-001-v1 |
-| PMO hosting answer (D1) | Open | Not blocking Round 1 (D7) |
+| PMO hosting answer (D1) | See packet FS-01 | Not blocking Round 1 (D7) |
 
 ## Open decisions
 | ID | Decision | Owner | Due |

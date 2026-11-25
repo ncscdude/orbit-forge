@@ -36,9 +36,10 @@ Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels in clai
 emails, R9 same packet tag across a round and one reply per model per round. D3: every
 option has every criterion exactly once (21 entries), each with only option, criterion, rating
 and reason: a whole-number rating from 1 to 5 and a one-line reason.
-D1: Option C is scored but marked conditional until the PMO hosting answer is recorded in
-status/STATUS.md. Recommending C is a FAIL unless the packet records PMO hosting evidence: its one
-FS-01 row is labeled `verified` and its last cell starts "Evidence:" with text after it.
+D1: the packet's FS-01 row is the only source for the PMO hosting answer. It counts as recorded when
+the row is labeled `verified` and its last cell starts "Evidence: Yes," or "Evidence: No," with the
+evidence after it. Until it is Yes, Option C is marked not selectable and recommending C is a FAIL.
+A reply (an .md with a reply header) under evals/round-N/ but outside replies/ is a FAIL.
 The script lists scores; it never selects an option.
 Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
@@ -58,8 +59,6 @@ PACKET_VERSION = "v2-2026-11-24"   # not the git tag (packet_tag in the header)
 ENTRIES = len(OPTIONS) * len(WEIGHTS)
 FIELDS = {"option", "criterion", "rating", "reason"}
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
-HOSTING_ROW = re.compile(r"^\|[ \t]*PMO hosting answer \(D1\)[ \t]*\|[ \t]*(\w*)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
-STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "status", "STATUS.md")
 PACKET_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packet", "EVAL-001_*_Packet_v2_*.md")
 PACKET_HOSTING_ROW = re.compile(r"^\|[ \t]*FS-01[ \t]*\|[^|\n]*\|[ \t]*([^|\n]*?)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
 CONFIDENCE = {"low", "medium", "high"}
@@ -146,7 +145,7 @@ def maps(data, key, errs):
 
 def check_file(path, c_evidence):
     errs, warns = [], []
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         text = fh.read()
     hdr, body = parse_header(text)
     for k in ("model", "round", "packet_tag"):
@@ -225,51 +224,52 @@ def total(scores, opt):
     return round(sum(scores[(opt, c)] * w for c, w in WEIGHTS.items()) / (RATING_MAX * 100) * 100, 1)
 
 
-def option_c_status(path):
-    """D1 gate. Fails closed: clears only on exactly one Yes row with evidence."""
-    try:
-        with open(path, encoding="utf-8") as fh:
-            found = HOSTING_ROW.findall(fh.read())
-    except OSError:
-        found = []
-    if len(found) == 1 and found[0][1]:
-        answer = found[0][0].lower()
-        if answer == "yes":
-            return ""
-        if answer == "no":
-            return "not selectable: PMO hosting answer is no"
+def option_c_status(pattern):
+    """D1 gate, from the packet's FS-01 row only. Fails closed: "" only on one verified Yes with evidence."""
+    paths = glob.glob(pattern)
+    found = []
+    if len(paths) == 1:
+        try:
+            with open(paths[0], encoding="utf-8") as fh:
+                found = PACKET_HOSTING_ROW.findall(fh.read())
+        except (OSError, UnicodeDecodeError):
+            found = []
+    if len(found) == 1 and found[0][0].strip("`") == "verified":
+        m = re.match(r"Evidence:\s*(Yes|No)\s*,\s*\S", found[0][1])
+        if m:
+            return "" if m.group(1) == "Yes" else "not selectable: PMO hosting answer is no"
     return "conditional: awaiting PMO hosting"
 
 
-def packet_hosting_evidence(pattern):
-    """True only if exactly one packet has exactly one FS-01 row, labeled verified, with evidence."""
-    paths = glob.glob(pattern)
-    if len(paths) != 1:
-        return False
-    try:
-        with open(paths[0], encoding="utf-8") as fh:
-            found = PACKET_HOSTING_ROW.findall(fh.read())
-    except (OSError, UnicodeDecodeError):
-        return False
-    return len(found) == 1 and found[0][0].strip("`") == "verified" and bool(re.match(r"Evidence:\s*\S", found[0][1]))
+def misplaced_replies(evals):
+    """Files with a reply header under a round folder but not directly in replies/."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(evals, "round-*", "**", "*.md"), recursive=True)):
+        parts = os.path.relpath(f, evals).split(os.sep)
+        if len(parts) == 3 and re.fullmatch(r"round-[1-3]", parts[0]) and parts[1] == "replies":
+            continue
+        with open(f, encoding="utf-8-sig", errors="replace") as fh:
+            hdr, _ = parse_header(fh.read())
+        if "model" in hdr or "packet_tag" in hdr:
+            out.append(f)
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evals", default="evals")
     ap.add_argument("--out", default="dashboard")
-    ap.add_argument("--status", default=STATUS_FILE)
     ap.add_argument("--packet", default=PACKET_GLOB)
     a = ap.parse_args()
-    c_evidence = packet_hosting_evidence(a.packet)
-    c_status = option_c_status(a.status)
+    c_status = option_c_status(a.packet)
+    misplaced = misplaced_replies(a.evals)
     files = sorted(glob.glob(os.path.join(a.evals, "round-[1-3]", "replies", "*.md")))
-    if not files:
+    if not files and not misplaced:
         print(f"No reply files under {a.evals}/round-N/replies/")
         return 1
-    results, failed = [], False
+    results, failed = [], bool(misplaced)
     for f in files:
-        hdr, rec, scores, errs, warns = check_file(f, c_evidence)
+        hdr, rec, scores, errs, warns = check_file(f, not c_status)
         results.append((f, hdr, rec, scores, errs, warns))
         failed |= bool(errs)
     by_reply = {}
@@ -313,6 +313,8 @@ def main():
     for f, hdr, rec, scores, errs, warns in results:
         res = "FAIL" if errs else ("WARN" if warns else "PASS")
         L.append(f"| {f} | {hdr.get('model','?')} | {hdr.get('round','?')} | {res} | {'; '.join(errs + warns) or ''} |")
+    for f in misplaced:
+        L.append(f"| {f} | ? | ? | FAIL | reply is outside evals/round-N/replies/ |")
     for e in tag_errs:
         L.append(f"\n**FAIL** {e}")
     L += ["", "## Weighted score by model and option (percent of max; failed files excluded)", "",

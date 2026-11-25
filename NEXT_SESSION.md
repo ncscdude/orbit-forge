@@ -15,7 +15,7 @@ Written 2026-11-25.
 - Git identity set, private repo orbit-forge created, initial commit (f9bee7f) pushed.
 - eval_check.py accepts open_decision, and fails duplicate replies.
 - D3 decided and enforced: every option, every criterion, whole number 1 to 5, one-line reason.
-- D1 decided: C7 stays at 5%; Option C is scored but not selectable until the PMO hosting answer is recorded in status/STATUS.md.
+- D1 decided: C7 stays at 5%; Option C is scored but not selectable until the PMO hosting answer is recorded in the packet (FS-01).
 - D2 decided: Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN.
 - D2 spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - STATE.md dated line added in orbit-helios and guard run clean, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1).

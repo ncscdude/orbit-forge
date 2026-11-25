@@ -21,7 +21,7 @@ Full rules with checks and fixes: [docs/METHOD.md](../METHOD.md). Plain-language
 Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason. The check script gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, a score that is not a whole number, or a missing reason.
 
 ## Option C gate (D1)
-C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded in [STATUS.md](../../status/STATUS.md). Until then the dashboard marks it "conditional: awaiting PMO hosting".
+C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded in the packet (FS-01). Until then the dashboard marks it "conditional: awaiting PMO hosting".
 
 ## The five-step loop for any task
 1. Say the goal and the stop condition.

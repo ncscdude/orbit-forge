@@ -429,7 +429,7 @@ recommended_next_step: ""
 
 ## Required Source Manifest
 
-Every evaluator receives the same source packet. A filename list is not enough: attach the files or provide a single approved export that contains their full contents.
+Every evaluator receives the same source packet. A filename list is not enough: attach the files or provide a single approved export that contains their full contents. The approved export is `packet/sources-a29d89d.md` (orbit-helios main a29d89d).
 
 ```yaml
 evaluation_id: "EVAL-001"
@@ -541,7 +541,8 @@ The following items are not verified. An evaluator must preserve the listed labe
 orbit-forge/
 ├── packet/
 │   ├── EVAL-001_ORBIT_Helios_Multi_Model_Deployment_Reevaluation_Packet_v2_2026-11-24.md
-│   └── gemini-handoff.yaml
+│   ├── gemini-handoff.yaml
+│   └── sources-a29d89d.md
 └── evals/
     ├── EVAL-001-deployment-reevaluation.md
     ├── EVAL-001-source-manifest.yaml
@@ -566,7 +567,7 @@ orbit-helios/
     └── ADR-011-multi-model-deployment-reevaluation.md
 ```
 
-Store the packet and the Gemini handoff in `orbit-forge/packet/`, and the manifest and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
+Store the packet, the Gemini handoff and the source export in `orbit-forge/packet/`, and the manifest and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
 
 Keep product specifications separate from evaluation artifacts. Product specifications define what ORBIT must do. Evaluation files compare methods of building ORBIT. ADRs record human-approved decisions.
 

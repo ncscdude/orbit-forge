@@ -15,19 +15,25 @@ Reply file format: a header block, then the required YAML schema.
     ---
     ```yaml
     evaluation_id: "EVAL-001"
-    recommended_option: "B"
+    evaluator:
+      packet_version: "v2-2026-11-24"   # packet edition; packet_tag above is the git tag
+    recommended_option: "B"             # A, B, C or no_selection
     confidence: "medium"
-    criteria_assessment:
-      - option: "A"            # required (D3)
-        criterion_id: "C1"
-        rating: 4              # whole number, 1 to 5 (D3)
-        reason: "One line."    # required (D3)
-        evidence_status: "assumption"
+    option_criterion_ratings:           # exactly 21 entries, exactly these four fields (D3)
+      - option: "A"
+        criterion: "C1"
+        rating: 4                       # whole number, 1 to 5
+        reason: "One line."
+    claim_register:                     # labels go here, not on ratings (R6)
+      - statement: "..."
+        label: "assumption"
+        source: ""                      # required for verified
     ```
 
-Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
+Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels in claim_register, R7 no IDs or
 emails, R9 same packet tag across a round and one reply per model per round. D3: every
-option has every criterion, each with a whole-number rating from 1 to 5 and a one-line reason.
+option has every criterion exactly once (21 entries), each with only option, criterion, rating
+and reason: a whole-number rating from 1 to 5 and a one-line reason.
 D1: Option C is scored but marked conditional until the PMO hosting answer is recorded in
 status/STATUS.md. The script lists scores; it never selects an option.
 Files under a _rejected/ folder (failed replies, kept verbatim) are skipped.
@@ -39,6 +45,11 @@ import argparse, csv, glob, os, re, sys
 WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # D3, decided
 OPTIONS = {"A", "B", "C"}
+RECOMMEND = OPTIONS | {"no_selection"}
+PACKET_VERSION = "v2-2026-11-24"   # not the git tag (packet_tag in the header)
+ENTRIES = len(OPTIONS) * len(WEIGHTS)
+FIELDS = {"option", "criterion", "rating", "reason"}
+LISTS = ("option_criterion_ratings", "claim_register")
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
 HOSTING_ROW = re.compile(r"^\|[ \t]*PMO hosting answer \(D1\)[ \t]*\|[ \t]*(\w*)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
 STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "status", "STATUS.md")
@@ -78,29 +89,36 @@ def yaml_block(body):
 
 
 def parse_schema(block):
-    """Minimal parser for the EVAL-001 schema: top-level scalars and criteria_assessment list."""
-    top, items, cur, in_ca = {}, [], None, False
+    """Minimal parser for the EVAL-001 v2 schema: top-level scalars, the evaluator map and two lists of maps."""
+    top, evaluator, lists, dups = {}, {}, {k: [] for k in LISTS}, set()
+    section, cur = "", None
     for raw in block.splitlines():
         if not raw.strip() or raw.strip().startswith("#"):
             continue
         indent = len(raw) - len(raw.lstrip())
         line = raw.strip()
         if indent == 0 and not line.startswith("- "):
-            in_ca = line.startswith("criteria_assessment:")
-            if ":" in line and not in_ca:
-                k, v = line.split(":", 1)
-                top[k.strip()] = strip(v)
+            if ":" in line:
+                section, v = (x.strip() for x in line.split(":", 1))
+                if section in top:
+                    dups.add(section)
+                top[section] = strip(v)
             cur = None
             continue
-        if in_ca:
+        if section in lists:
             if line.startswith("- "):
                 cur = {}
-                items.append(cur)
+                lists[section].append(cur)
                 line = line[2:].strip()
             if cur is not None and ":" in line:
-                k, v = line.split(":", 1)
-                cur[k.strip()] = strip(v)
-    return top, items
+                k, v = (x.strip() for x in line.split(":", 1))
+                if k in cur:
+                    dups.add(f"{section} {k}")
+                cur[k] = strip(v)
+        elif section == "evaluator" and ":" in line:
+            k, v = line.split(":", 1)
+            evaluator[k.strip()] = strip(v)
+    return top, evaluator, lists, dups
 
 
 def check_file(path):
@@ -110,12 +128,17 @@ def check_file(path):
     for k in ("model", "round", "packet_tag"):
         if not hdr.get(k):
             errs.append(f"header missing '{k}'")
-    top, items = parse_schema(yaml_block(body))
+    top, evaluator, lists, dups = parse_schema(yaml_block(body))
+    items, claims = (lists[k] for k in LISTS)
+    for k in sorted(dups):
+        errs.append(f"duplicate field '{k}'")
     if top.get("evaluation_id") != "EVAL-001":
         errs.append("evaluation_id is not EVAL-001")
     rec = top.get("recommended_option", "")
-    if rec not in OPTIONS:
-        errs.append(f"recommended_option '{rec}' not in A/B/C")
+    if rec not in RECOMMEND:
+        errs.append(f"recommended_option '{rec}' not in A/B/C/no_selection")
+    if evaluator.get("packet_version", "") != PACKET_VERSION:
+        errs.append(f"packet_version is not {PACKET_VERSION}")
     if top.get("confidence", "") not in CONFIDENCE:
         errs.append("confidence must be low, medium or high (R1)")
     if NUMERIC_CONF.search(text):
@@ -123,13 +146,13 @@ def check_file(path):
     for label, pat in ID_PATTERNS.items():
         if pat.search(text):
             errs.append(f"{label} found (R7)")
-    if not items:
-        errs.append("no criteria_assessment items")
+    if len(items) != ENTRIES:
+        errs.append(f"option_criterion_ratings has {len(items)} entries, not {ENTRIES} (D3)")
     scores, seen = {}, set()
     for it in items:
-        cid, opt = it.get("criterion_id", ""), it.get("option", "")
+        cid, opt = it.get("criterion", ""), it.get("option", "")
         if cid not in WEIGHTS:
-            errs.append(f"unknown criterion_id '{cid}'")
+            errs.append(f"unknown criterion '{cid}'")
             continue
         if opt not in OPTIONS:
             errs.append(f"{cid}: option '{opt}' missing or not in A/B/C")
@@ -139,8 +162,9 @@ def check_file(path):
         seen.add((opt, cid))
         if it.get("reason", "") in NO_REASON:
             errs.append(f"{opt}/{cid}: one-line reason missing (D3)")
-        if it.get("evidence_status", "") not in STATUSES:
-            errs.append(f"{opt}/{cid}: evidence_status invalid (R6)")
+        extra = sorted(set(it) - FIELDS)
+        if extra:
+            errs.append(f"{opt}/{cid}: extra field {','.join(extra)} (D3)")
         try:
             r = float(it.get("rating", ""))
         except ValueError:
@@ -153,6 +177,11 @@ def check_file(path):
             errs.append(f"{opt}/{cid}: rating {r:g} is not a whole number (D3)")
             continue
         scores[(opt, cid)] = r
+    for n, c in enumerate(claims, 1):
+        if c.get("label", "") not in STATUSES:
+            errs.append(f"claim {n}: label invalid (R6)")
+        elif c["label"] == "verified" and c.get("source", "") in NO_REASON:
+            errs.append(f"claim {n}: verified without a source (R6)")
     for opt in sorted(OPTIONS):
         missing = [c for c in WEIGHTS if (opt, c) not in seen]
         if len(missing) == len(WEIGHTS):

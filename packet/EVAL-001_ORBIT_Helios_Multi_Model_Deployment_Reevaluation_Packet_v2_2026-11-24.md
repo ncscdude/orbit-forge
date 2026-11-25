@@ -115,8 +115,10 @@ Round 0 is preparation only. No model evaluates or recommends an option until th
 - CONF-1: repo side fixed in a29d89d, but the Gemini project skill still lists old document types and needs the D2 list.
 - CONF-2: resolved by the status line.
 - CONF-3: stays open for Round 3.
+- STEP-5, CONF-1 and FG-2 quote orbit-helios before a29d89d; the current file-gate rule is the one in this packet.
+- CAP-1 and SET-4 mix tenant observations with planned items; only the observed parts count as verified, the rest is proposal.
 
-### Handoff, verbatim (evals/gemini-handoff.yaml)
+### Handoff, verbatim (packet/gemini-handoff.yaml)
 
 ```yaml
 evidence_handoff:
@@ -515,7 +517,7 @@ The following items are not verified. An evaluator must preserve the listed labe
 | FS-02 | PMO confirmation of uploaded-file storage location and whether uploads are allowed | `open_decision` | Fallback: source system retains file; ORBIT stores CanonicalFile metadata and link. |
 | FS-03 | PMO confirmation of models approved for PII and ATO inheritance | `open_decision` | AI functions remain approval-gated; Off is fallback. |
 | FS-04 | Security approval for screening whole uploaded documents for health information | `open_decision` | Health data must not enter ORBIT. A health-screen failure is a file rejection. |
-| FS-05 | Business-owner confirmation of the document taxonomy | `open_decision` | Use the EVAL-001 primary, fallback, and UNKNOWN taxonomy as the evaluation rule; do not represent it as final enterprise policy. |
+| FS-05 | Confirmation of the document taxonomy as enterprise policy | `open_decision` | The BMO confirmed the taxonomy for EVAL-001 (per ADR-010). Use the EVAL-001 primary, fallback, and UNKNOWN taxonomy as the evaluation rule; do not represent it as final enterprise policy. |
 | FS-06 | Full MVP approval beyond the EVAL-001 boundary | `proposal` | Maj Ruiz approval covers EVAL-001 only. The full MVP remains proposed. |
 | FS-07 | Source-system file-link fallback if Envision upload is unavailable | `assumption` | Must be validated against source-system permissions and user workflow. |
 | FS-08 | Full document screening capability beyond free-text screening | `unknown` | Must not be described as available until security and tenant evidence confirms it. |
@@ -536,6 +538,9 @@ The following items are not verified. An evaluator must preserve the listed labe
 
 ```text
 orbit-forge/
+├── packet/
+│   ├── EVAL-001_ORBIT_Helios_Multi_Model_Deployment_Reevaluation_Packet_v2_2026-11-24.md
+│   └── gemini-handoff.yaml
 └── evals/
     ├── EVAL-001-deployment-reevaluation.md
     ├── EVAL-001-source-manifest.yaml
@@ -557,7 +562,7 @@ orbit-helios/
     └── ADR-011-multi-model-deployment-reevaluation.md
 ```
 
-Store the packet, manifest, and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
+Store the packet and the Gemini handoff in `orbit-forge/packet/`, and the manifest and all evaluator results in `orbit-forge/evals/`. Do not store EVAL-001 results under `docs/evaluations/` in `orbit-helios`.
 
 Keep product specifications separate from evaluation artifacts. Product specifications define what ORBIT must do. Evaluation files compare methods of building ORBIT. ADRs record human-approved decisions.
 

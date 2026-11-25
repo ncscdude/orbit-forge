@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""eval_check.py: validate EVAL-001 reply files, run mechanical rule checks, rebuild dashboard.
+
+Standard library only. Run from the repo root:
+    python3 scripts/eval_check.py                  # reads evals/
+    python3 scripts/eval_check.py --evals samples  # reads samples/
+
+Reply file format: a header block, then the required YAML schema.
+
+    ---
+    model: gemini
+    round: 1
+    packet_tag: EVAL-001-v1
+    date: 2026-11-25
+    ---
+    ```yaml
+    evaluation_id: "EVAL-001"
+    recommended_option: "B"
+    confidence: "medium"
+    criteria_assessment:
+      - option: "A"            # optional; defaults to recommended_option
+        criterion_id: "C1"
+        rating: 4
+        evidence_status: "assumption"
+    ```
+
+Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
+emails, R9 same packet tag across a round. Names (R7) cannot be detected by script: review by hand.
+Exit code 0 = all files pass, 1 = at least one fail.
+"""
+import argparse, csv, glob, os, re, sys
+
+WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
+RATING_MIN, RATING_MAX = 1, 5   # OPEN ITEM: packet schema says "rating: 0" with no scale. Confirm.
+OPTIONS = {"A", "B", "C"}
+STATUSES = {"verified", "assumption", "proposal", "unknown"}
+CONFIDENCE = {"low", "medium", "high"}
+ID_PATTERNS = {
+    "10-digit ID": re.compile(r"\b\d{10}\b"),
+    "SSN-like": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+    "email": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+}
+NUMERIC_CONF = re.compile(r"confidence\s*[:=]\s*\"?(0?\.\d+|\d{1,3}\s*%|1\.0)", re.I)
+
+
+def strip(v):
+    v = v.split(" #")[0].strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        v = v[1:-1]
+    return v
+
+
+def parse_header(text):
+    m = re.match(r"\s*---\s*\n(.*?)\n---\s*\n", text, re.S)
+    if not m:
+        return {}, text
+    hdr = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            hdr[k.strip()] = strip(v)
+    return hdr, text[m.end():]
+
+
+def yaml_block(body):
+    m = re.search(r"```ya?ml\s*\n(.*?)```", body, re.S)
+    return m.group(1) if m else body
+
+
+def parse_schema(block):
+    """Minimal parser for the EVAL-001 schema: top-level scalars and criteria_assessment list."""
+    top, items, cur, in_ca = {}, [], None, False
+    for raw in block.splitlines():
+        if not raw.strip() or raw.strip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        line = raw.strip()
+        if indent == 0 and not line.startswith("- "):
+            in_ca = line.startswith("criteria_assessment:")
+            if ":" in line and not in_ca:
+                k, v = line.split(":", 1)
+                top[k.strip()] = strip(v)
+            cur = None
+            continue
+        if in_ca:
+            if line.startswith("- "):
+                cur = {}
+                items.append(cur)
+                line = line[2:].strip()
+            if cur is not None and ":" in line:
+                k, v = line.split(":", 1)
+                cur[k.strip()] = strip(v)
+    return top, items
+
+
+def check_file(path):
+    errs, warns = [], []
+    text = open(path, encoding="utf-8").read()
+    hdr, body = parse_header(text)
+    for k in ("model", "round", "packet_tag"):
+        if not hdr.get(k):
+            errs.append(f"header missing '{k}'")
+    top, items = parse_schema(yaml_block(body))
+    if top.get("evaluation_id") != "EVAL-001":
+        errs.append("evaluation_id is not EVAL-001")
+    rec = top.get("recommended_option", "")
+    if rec not in OPTIONS:
+        errs.append(f"recommended_option '{rec}' not in A/B/C")
+    if top.get("confidence", "") not in CONFIDENCE:
+        errs.append("confidence must be low, medium or high (R1)")
+    if NUMERIC_CONF.search(text):
+        errs.append("numeric confidence value found (R1)")
+    for label, pat in ID_PATTERNS.items():
+        if pat.search(text):
+            errs.append(f"{label} found (R7)")
+    if not items:
+        errs.append("no criteria_assessment items")
+    scores = {}
+    for it in items:
+        cid, opt = it.get("criterion_id", ""), it.get("option", rec)
+        if cid not in WEIGHTS:
+            errs.append(f"unknown criterion_id '{cid}'")
+            continue
+        if opt not in OPTIONS:
+            errs.append(f"{cid}: option '{opt}' not in A/B/C")
+            continue
+        try:
+            r = float(it.get("rating", ""))
+        except ValueError:
+            errs.append(f"{opt}/{cid}: rating not a number")
+            continue
+        if not RATING_MIN <= r <= RATING_MAX:
+            errs.append(f"{opt}/{cid}: rating {r:g} outside {RATING_MIN} to {RATING_MAX}")
+            continue
+        if it.get("evidence_status", "") not in STATUSES:
+            errs.append(f"{opt}/{cid}: evidence_status invalid (R6)")
+        if (opt, cid) in scores:
+            errs.append(f"{opt}/{cid}: duplicate")
+        scores[(opt, cid)] = r
+    for opt in sorted({o for o, _ in scores}):
+        missing = [c for c in WEIGHTS if (opt, c) not in scores]
+        if missing:
+            warns.append(f"option {opt} missing {','.join(missing)}; excluded from totals")
+    return hdr, rec, scores, errs, warns
+
+
+def total(scores, opt):
+    if any((opt, c) not in scores for c in WEIGHTS):
+        return None
+    return round(sum(scores[(opt, c)] * w for c, w in WEIGHTS.items()) / (RATING_MAX * 100) * 100, 1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--evals", default="evals")
+    ap.add_argument("--out", default="dashboard")
+    a = ap.parse_args()
+    files = sorted(glob.glob(os.path.join(a.evals, "**", "*.md"), recursive=True))
+    if not files:
+        print(f"No reply files under {a.evals}/")
+        return 1
+    results, failed = [], False
+    for f in files:
+        hdr, rec, scores, errs, warns = check_file(f)
+        results.append((f, hdr, rec, scores, errs, warns))
+        failed |= bool(errs)
+    tags = {}
+    for f, hdr, *_ in results:
+        tags.setdefault(hdr.get("round", "?"), set()).add(hdr.get("packet_tag", "?"))
+    tag_errs = [f"round {r}: packet_tag mismatch {sorted(t)} (R9)" for r, t in tags.items() if len(t) > 1]
+    failed |= bool(tag_errs)
+
+    os.makedirs(a.out, exist_ok=True)
+    rows = []
+    for f, hdr, rec, scores, errs, warns in results:
+        if errs:
+            continue
+        for opt in sorted({o for o, _ in scores}):
+            t = total(scores, opt)
+            row = {"round": hdr["round"], "model": hdr["model"], "option": opt,
+                   "recommended": "yes" if opt == rec else "", "weighted_pct": "" if t is None else t,
+                   "source_file": f}
+            for c in WEIGHTS:
+                row[c] = scores.get((opt, c), "")
+            rows.append(row)
+    cols = ["round", "model", "option", "recommended", "weighted_pct"] + list(WEIGHTS) + ["source_file"]
+    with open(os.path.join(a.out, "EVAL-001-dashboard.csv"), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+
+    L = ["# EVAL-001 check report", "", "Generated by scripts/eval_check.py. Do not hand-edit.", "",
+         "| File | Model | Round | Result | Notes |", "|---|---|---|---|---|"]
+    for f, hdr, rec, scores, errs, warns in results:
+        res = "FAIL" if errs else ("WARN" if warns else "PASS")
+        L.append(f"| {f} | {hdr.get('model','?')} | {hdr.get('round','?')} | {res} | {'; '.join(errs + warns) or ''} |")
+    for e in tag_errs:
+        L.append(f"\n**FAIL** {e}")
+    L += ["", "## Weighted score by model and option (percent of max; failed files excluded)", "",
+          "| Round | Model | Option | Recommended | Weighted % |", "|---|---|---|---|---|"]
+    for r in rows:
+        L.append(f"| {r['round']} | {r['model']} | {r['option']} | {r['recommended']} | {r['weighted_pct']} |")
+    L += ["", "## Spread per criterion (max minus min rating across models, same option)", "",
+          "| Round | Option | " + " | ".join(WEIGHTS) + " |", "|---|---|" + "---|" * len(WEIGHTS)]
+    for rd in sorted({r["round"] for r in rows}):
+        for opt in sorted({r["option"] for r in rows if r["round"] == rd}):
+            sub = [r for r in rows if r["round"] == rd and r["option"] == opt]
+            cells = []
+            for c in WEIGHTS:
+                v = [r[c] for r in sub if r[c] != ""]
+                cells.append(f"{max(v) - min(v):g}" if len(v) > 1 else "n/a")
+            L.append(f"| {rd} | {opt} | " + " | ".join(cells) + " |")
+    L += ["", "Manual checks not done by script: R7 names, R2, R6 source quality, R10.", ""]
+    with open(os.path.join(a.out, "EVAL-001-report.md"), "w") as fh:
+        fh.write("\n".join(L))
+    print("\n".join(L))
+    print("\nOVERALL:", "FAIL" if failed else "PASS")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

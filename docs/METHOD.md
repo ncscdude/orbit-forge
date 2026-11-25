@@ -1,0 +1,48 @@
+# METHOD.md: Shared Agent Rules
+
+Version 0.2 · 2026-11-24 · Draft for review · Applies to every model that touches ORBIT (orbit-helios) or the Neural Network.
+
+Sources: HARDENED_BUILD_SPEC.md (File Canonicalizer v0.5), orbit-helios ADR-005, 006, 007, 010, and the NN convention (canon v3.1). AI 101 and PM method documents were not read; rules below come from the spec and notes. Mark as unverified until checked.
+
+## How to use this file
+
+Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Run the check before moving to the next step. Never run a whole process in one go.
+
+## Rules
+
+**R1. Deterministic gates only.** PASS, WARN, FAIL come from observable fields and rules, never from model confidence scores. Check: no gate reads a probability or confidence value. Fix: replace with a field-presence or keyword rule and add a test.
+
+**R2. Propose, then a human executes.** Agents compute proposals. Renames, moves, deletes, approvals and sign-offs need a named human. Check: every write path has a human confirmation step. Fix: split into propose and apply.
+
+**R3. Every change is audited.** Each update appends record_id, modified_by, modified_timestamp, previous_value, new_value. Nothing is edited in place. Check: sample five changes, all five have complete log rows. Fix: add the missing field at the write path.
+
+**R4. One slice, one failure mode.** Each build step targets one failure and has its own test. Check: the step description names one failure and one test. Fix: split the step.
+
+**R5. Do-not-build list first.** Every spec states what is out of scope before what is in scope. If it is not listed, do not build it. Check: spec has a do-not-build section. Fix: add it before any code.
+
+**R6. Label every fact.** Verified (with source), assumption, or unverified. Never guess a number, date or name. Check: each fact has a source or a label. Fix: mark unverified or remove.
+
+**R7. Structural test values only.** Tests use IDs and numbers, no names or real data. Check: grep tests for names. Fix: replace with IDs.
+
+**R8. Corrections become tests.** When a human corrects an output, add a test from it. Adopt new rules only if the gate stays at or above 90% with no regression. Check: each correction has a matching test row. Fix: write the test, rerun the gate.
+
+**R9. Independent rounds.** In evaluations, Round 1 runs in a fresh chat per model with only the frozen packet. Check: packet tag matches across models. Fix: rerun on the tag.
+
+**R10. Same source of truth.** All models read the tagged packet and the files in this repo. Per-model notes may add strengths, never facts. Check: no per-model note states a fact missing from the shared pack. Fix: move the fact into the pack.
+
+**R11. Monthly research scan (provisional).** Each month an agent scans Palantir release notes, the newest models, and agent-building practice, plus peer-reviewed or well-sourced publications on the same items. Every finding gets a dated source and a grade: documented (release notes, official docs, papers) or unverified (blogs, demos, social). A finding never changes a spec by itself. It goes in research/findings/YYYY-MM.md, and the human decides whether it needs an ADR. Check: the month's findings file exists and every row has a date, source and grade. Fix: add the missing field or drop the row. The monthly cadence is provisional until the agent-loop design replaces it.
+
+**R12. Platform-first check.** Before proposing any build step, check current Palantir docs and release notes for a native capability that already does it. Cite the page and date. A native feature is a candidate, not a lock-in: ORBIT stays platform-agnostic (ADR-001). Docs show what Palantir offers, not what the enrollment has turned on, so tenant availability stays unverified until tested. Record each feature in research/palantir-capability-register.md. Check: each proposed step names a register row or says "no native feature found". Fix: search again and add the row.
+
+## Open items
+
+- Document type list: spec uses meeting, agenda, minutes, sop, checklist, report. ADR-010 starts from SOI, ROPs, SURF, ARMS, PSDM. Needs one list. Decision: Robert.
+- Confirm whether the NN classifier follows R1. Unverified.
+- AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
+- ADR-009 needs Maj Ruiz approval.
+- Rating scale and per-option field missing from the packet schema. Script assumes 1 to 5 and an optional option field.
+- C7 weight (5%) versus a hard no-go for Option C when the PMO hosting answer is missing. Decision: Robert.
+
+## Next step
+
+Review R1 through R10, then commit to orbit-forge under docs/ as METHOD.md.

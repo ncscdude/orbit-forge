@@ -1,0 +1,38 @@
+# STATUS.md: project view (PM)
+
+As of 2026-11-24. Edit this file by hand for now; a script will generate the dashboard view from it later. Phase names are from notes (Frame, Understand, Discovery, Strategy, Backlog, Prototype, Ship, Justify, Defend, Decide). Unverified until the PM documents are read.
+
+## Phase
+Current: Discovery (EVAL-001 preparation). Production build: Phase A not started (STATE.md, orbit-helios, 12 Nov).
+
+## Gates
+| Gate | Status | Evidence |
+|---|---|---|
+| Packet v2 returned by ChatGPT | Open | Change requests sent 24 Nov |
+| Gemini Evidence Handoff received | Open | Not yet requested |
+| STATE.md dated status line after 12 Nov | Open | |
+| Repo guard passes | Not run | |
+| Packet frozen and tagged | Blocked | Waits on the three above |
+| Round 1 complete (3 models) | Blocked | |
+
+## Open decisions
+| ID | Decision | Owner | Due |
+|---|---|---|---|
+| D1 | C7 weight vs hard no-go for Option C | Robert | Before freeze |
+| D2 | One document type list (canonicalizer spec vs ADR-010) | Robert | Before Round 2 |
+| D3 | Rating scale and per-option field in schema | Robert with ChatGPT | Before freeze |
+| D4 | ADR-009 approval | Maj Ruiz | Unscheduled |
+| D5 | Git name and email on commits | Robert | Before first commit |
+| D6 | rollbackScoring is not in the 17 MVP Actions. Keep it out of Round 2, or extend the MVP scope by ADR? | Robert | Before Round 2 |
+
+## Risks
+| ID | Risk | Mitigation |
+|---|---|---|
+| K1 | PMO says a custom app cannot be hosted | Option A or B; C7 no-go |
+| K2 | Builder friction (Gemini step 6 created extra pipelines) | One-step build aid; log as BF-001 |
+| K3 | GitHub Actions may be blocked on AFNET | Script runs by hand |
+| K4 | Doc claims about Palantir do not match the tenant | R12 marks tenant items unverified |
+
+## Blockers
+- Gemini step-6 pipeline list not captured.
+- PMO answers outstanding: hosting, file storage, models for PII, ATO inheritance.

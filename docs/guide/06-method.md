@@ -18,7 +18,7 @@ Full rules with checks and fixes: [docs/METHOD.md](../METHOD.md). Plain-language
 | R12 | Check Palantir first | research/palantir-capability-register.md |
 
 ## What a reply must contain (D3)
-Every reply rates every option (A, B, C) from 1 to 5 on each criterion (C1 to C7), with a one-line reason. The check script gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, or a missing reason.
+Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason. The check script gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, a score that is not a whole number, or a missing reason.
 
 ## The five-step loop for any task
 1. Say the goal and the stop condition.

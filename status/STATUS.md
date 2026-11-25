@@ -27,7 +27,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | ID | Decision | Outcome | Closed |
 |---|---|---|---|
 | D5 | Git name and email on commits | Repo owner name and email set; used on the initial commit | 2026-11-24 |
-| D3 | Rating scale and per-option field in schema | Every reply rates every option 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
+| D3 | Rating scale and per-option field in schema | Every reply rates every option with a whole number from 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
 
 ## Risks
 | ID | Risk | Mitigation |

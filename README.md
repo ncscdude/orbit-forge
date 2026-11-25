@@ -42,5 +42,5 @@ Reads evals/, writes dashboard/EVAL-001-dashboard.csv and dashboard/EVAL-001-rep
 `--out` keeps sample results out of dashboard/.
 
 ## Open items
-- Packet v2 schema must match D3: every item has `option`, `rating` (1 to 5) and a one-line `reason`.
+- Packet v2 schema must match D3: every item has `option`, `rating` (whole number, 1 to 5) and a one-line `reason`.
 - Reply header (model, round, packet_tag) is added by you above the YAML.

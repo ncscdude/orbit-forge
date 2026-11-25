@@ -1,19 +1,19 @@
 # STATUS.md: project view (PM)
 
-As of 2026-11-24. Edit this file by hand for now; a script will generate the dashboard view from it later. Phase names are from notes (Frame, Understand, Discovery, Strategy, Backlog, Prototype, Ship, Justify, Defend, Decide). Unverified until the PM documents are read.
+As of 2026-11-25. Edit this file by hand for now; a script will generate the dashboard view from it later. Phase names are from notes (Frame, Understand, Discovery, Strategy, Backlog, Prototype, Ship, Justify, Defend, Decide). Unverified until the PM documents are read.
 
 ## Phase
-Current: Discovery (EVAL-001 preparation). Production build: Phase A not started (STATE.md, orbit-helios, 12 Nov).
+Current: Discovery (EVAL-001 preparation). Production build: Phase A not started (STATE.md, orbit-helios, 24 Nov).
 
 ## Gates
 | Gate | Status | Evidence |
 |---|---|---|
-| Packet v2 returned by ChatGPT | Open | Change requests sent 24 Nov |
-| Gemini Evidence Handoff received | Open | Not yet requested |
+| Packet v2 returned by ChatGPT | Closed | packet/, packet v2-2026-11-24, added 2026-11-25 |
+| Gemini Evidence Handoff received | Closed | packet/gemini-handoff.yaml, with review notes in the packet, 2026-11-25 |
 | STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1) |
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
-| Packet frozen and tagged | Blocked | Waits on packet v2 and the Gemini Evidence Handoff |
-| Round 1 complete (3 models) | Blocked | |
+| Packet frozen and tagged | Open | Next: privacy check, push, tag EVAL-001-v1 |
+| Round 1 complete (3 models) | Blocked | Waits on tag EVAL-001-v1 |
 | PMO hosting answer (D1) | Open | Not blocking Round 1 (D7) |
 
 ## Open decisions
@@ -41,6 +41,6 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | K4 | Doc claims about Palantir do not match the tenant | R12 marks tenant items unverified |
 
 ## Blockers
-- Gemini step-6 pipeline list not captured.
+- No longer a blocker 2026-11-25: Gemini step-6 pipeline list. BF-001 is superseded and is not evaluation evidence (packet status line).
 - PMO answers outstanding: hosting (not blocking Round 1, D7), file storage, models for PII, ATO inheritance.
 - Done 2026-11-24, no longer a blocker: spec and ADR-010 updated to the D2 document type list in orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).

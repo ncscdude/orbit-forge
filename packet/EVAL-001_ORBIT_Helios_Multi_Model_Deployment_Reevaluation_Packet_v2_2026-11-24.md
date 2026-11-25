@@ -106,7 +106,7 @@ Round 0 is preparation only. No model evaluates or recommends an option until th
 | Tenant facts | Separate confirmed Envision capabilities from unverified claims and PMO or administrator dependencies. |
 | Demo reference | Treat `ncscdude/orbit-envision`, branch `mvp-scope`, as UX and workflow reference only. Never transfer seed data into evaluation or production work. |
 | Source packet | Verify every required source file is present and at the recorded version. |
-| Evaluation storage | Create the required `orbit-forge/evals/round-N/` folders before results are received. |
+| Evaluation storage | Create the required `orbit-forge/evals/round-N/replies/` folders before results are received. |
 
 ## Evidence Handoff (Gemini)
 
@@ -425,6 +425,7 @@ recommended_next_step: ""
 7. Missing, duplicate, non-integer, or out-of-range ratings are a **FAIL**. The submission is not an EVAL-001 result until corrected.
 8. `verified` claims must identify a source. A source-free `verified` claim is a **FAIL** and must be relabeled before acceptance.
 9. A response outside this schema is informal commentary, not an EVAL-001 result.
+10. Recommending Option C is a **FAIL** unless this packet records PMO hosting evidence (FS-01).
 
 ## Required Source Manifest
 
@@ -517,7 +518,7 @@ The following items are not verified. An evaluator must preserve the listed labe
 | FS-02 | PMO confirmation of uploaded-file storage location and whether uploads are allowed | `open_decision` | Fallback: source system retains file; ORBIT stores CanonicalFile metadata and link. |
 | FS-03 | PMO confirmation of models approved for PII and ATO inheritance | `open_decision` | AI functions remain approval-gated; Off is fallback. |
 | FS-04 | Security approval for screening whole uploaded documents for health information | `open_decision` | Health data must not enter ORBIT. A health-screen failure is a file rejection. |
-| FS-05 | Confirmation of the document taxonomy as enterprise policy | `open_decision` | The BMO confirmed the taxonomy for EVAL-001 (per ADR-010). Use the EVAL-001 primary, fallback, and UNKNOWN taxonomy as the evaluation rule; do not represent it as final enterprise policy. |
+| FS-05 | Confirmation of the document taxonomy as enterprise policy | `open_decision` | The BMO confirmed the taxonomy (ADR-010). Use the EVAL-001 primary, fallback, and UNKNOWN taxonomy as the evaluation rule; do not represent it as final enterprise policy. |
 | FS-06 | Full MVP approval beyond the EVAL-001 boundary | `proposal` | Maj Ruiz approval covers EVAL-001 only. The full MVP remains proposed. |
 | FS-07 | Source-system file-link fallback if Envision upload is unavailable | `assumption` | Must be validated against source-system permissions and user workflow. |
 | FS-08 | Full document screening capability beyond free-text screening | `unknown` | Must not be described as available until security and tenant evidence confirms it. |
@@ -551,10 +552,13 @@ orbit-forge/
     ├── round-0/
     │   └── baseline-freeze.md
     ├── round-1/
+    │   ├── replies/
     │   └── EVAL-001-round-1-results.md
     ├── round-2/
+    │   ├── replies/
     │   └── EVAL-001-round-2-results.md
     └── round-3/
+        ├── replies/
         └── EVAL-001-round-3-results.md
 
 orbit-helios/
@@ -572,7 +576,7 @@ Keep product specifications separate from evaluation artifacts. Product specific
 2. Attach the same frozen canonical source packet listed in the manifest.
 3. Paste the same locked evaluator prompt and required-output schema.
 4. Do not provide one evaluator with another evaluator's Round 1 answer before independent submissions are complete.
-5. Save each model output verbatim in `orbit-forge/evals/round-N/`, followed by clearly labeled human review.
+5. Save each model output verbatim in `orbit-forge/evals/round-N/replies/`, one file per model, followed by clearly labeled human review.
 6. Validate each reply against the 21-rating rule before treating it as a result.
 7. Do not alter product specs or ADRs until the applicable round is complete and the decision owner reviews the evidence.
 8. The decision owner makes the final selection and records it in ADR-011.
@@ -605,7 +609,8 @@ parity with the demo. Do not test or recommend future-state roles outside EVAL-0
 rollbackScoring is outside the 17 EVAL-001 Actions unless the D6 open decision is
 resolved to add it.
 
-Return only valid YAML matching the required-output schema. If the packet lacks
+Return only valid YAML matching the required-output schema.
+Use block-style YAML, one field per line. If the packet lacks
 evidence, identify the tenant test or human decision instead of filling the gap with
 a guess.
 ```

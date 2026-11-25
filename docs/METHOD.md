@@ -36,19 +36,19 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 ## Reply format (D3)
 
-Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field. Check: scripts/eval_check.py gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, a score that is not a whole number, or a missing reason. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check skips evals/_rejected/.
+Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field: 21 entries in `option_criterion_ratings`, each with exactly `option`, `criterion`, `rating` and `reason`. Fact labels go in `claim_register` (R6). Replies are saved in evals/round-N/replies/. Check: scripts/eval_check.py (needs PyYAML) gives FAIL for invalid YAML, a missing, extra or repeated field, a missing or duplicate rating, a score outside 1 to 5, a score that is not a whole number, a missing reason, the wrong packet_version, or a verified claim without a source. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check reads only evals/round-N/replies/.
 
 ## Option C gate (D1)
 
-C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. The answer is not needed for Round 1 (D7). Record it in the "PMO hosting answer (D1)" row in status/STATUS.md: Yes or No, with evidence. Check: while the row is open, the dashboard and report mark Option C "conditional: awaiting PMO hosting". The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
+C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. The answer is not needed for Round 1 (D7). Record it in the "PMO hosting answer (D1)" row in status/STATUS.md: Yes or No, with evidence. Check: while the row is open, the dashboard and report mark Option C "conditional: awaiting PMO hosting". A reply that recommends C is a FAIL unless the packet records PMO hosting evidence: its FS-01 row is labeled `verified` and the last cell starts "Evidence:". The packet and the STATUS row must agree. The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
 
 ## Open items
 
 - Document type list decided (D2, 2026-11-24). Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - Confirm whether the NN classifier follows R1. Unverified.
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
-- Packet v2 schema must carry the D3 fields: option, rating 1 to 5, reason.
+- Done 2026-11-25: packet v2 carries the D3 fields, and the Gemini handoff is in the packet.
 
 ## Next step
 
-Review R1 through R12 and close the open items above before the packet is frozen.
+Privacy check, push, tag EVAL-001-v1, Round 1.

@@ -13,7 +13,7 @@ Version 0.1 · 2026-11-24 · Draft
 ## Twin table
 | Stage | Neural Network | orbit-forge |
 |---|---|---|
-| Inbox | 00_INBOX | evals/ (new reply file saved by hand) |
+| Inbox | 00_INBOX | evals/round-N/replies/ (new reply file saved by hand) |
 | Header | canon filename and register row | front matter: model, round, packet_tag, date |
 | Check | canon tests (29 of 29 at v3.1) | scripts/eval_check.py |
 | File by rule | category folders | evals/round-1, round-2, round-3 |

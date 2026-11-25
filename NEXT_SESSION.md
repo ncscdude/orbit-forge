@@ -1,14 +1,15 @@
 # NEXT_SESSION.md: pick up here
 
-Written 2026-11-24.
+Written 2026-11-25.
 
 ## Do first
-1. Ask Gemini (existing project) for the Evidence Handoff using ChatGPT's Step 2 prompt. Do not build anything in Envision.
-2. Decide D6 (rollbackScoring is outside the 17-Action MVP: tell ChatGPT to mark the Round 2 rollback step as next increment, or extend scope by ADR). Send ChatGPT the change requests, including the D3 schema fields (option, whole-number rating 1 to 5, reason); get packet v2.
+1. Privacy check: confirm orbit-forge is private, then search the unpushed files for names and IDs.
+2. Push main, then tag EVAL-001-v1 and push the tag.
+3. Round 1 in three fresh chats, frozen packet only. Save replies in evals/round-1/replies/. Run `python3 scripts/eval_check.py` (needs PyYAML).
 
 ## Then
-3. Freeze, tag EVAL-001-v1.
-4. Round 1 in three fresh chats. Save replies in evals/round-1. Run `python3 scripts/eval_check.py`.
+4. Decide D6 before Round 2 (rollbackScoring is outside the 17-Action MVP: keep it out, or extend scope by ADR).
+5. Update the Gemini project skill to the D2 document types (CONF-1). CONF-3 stays open for Round 3.
 
 ## Done
 - Git identity set, private repo orbit-forge created, initial commit (f9bee7f) pushed.
@@ -18,12 +19,13 @@ Written 2026-11-24.
 - D2 decided: Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN.
 - D2 spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - STATE.md dated line added in orbit-helios and guard run clean, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1).
+- Packet v2 (v2-2026-11-24) and the Gemini handoff are in packet/, 2026-11-25. eval_check.py matches packet v2.
 - D4: ADR-009 approved by Maj Ruiz for EVAL-001.
 - D7 decided: PMO hosting answer not needed for Round 1; the D1 gate stays.
 - D8: Maj Ruiz is the POC requester.
 
 ## Open items
-See status/STATUS.md. Research queue: peer-reviewed agent-design publications (R11), Gemini step-6 pipeline list (BF-001).
+See status/STATUS.md. Research queue: peer-reviewed agent-design publications (R11). BF-001 is superseded and is not evaluation evidence.
 
 ## Not done
 - Push only when the owner approves. Run `git status -sb` to see unpushed commits.

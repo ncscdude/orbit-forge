@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """eval_check.py: validate EVAL-001 reply files, run mechanical rule checks, rebuild dashboard.
 
-Standard library only. Run from the repo root:
-    python3 scripts/eval_check.py                  # reads evals/
-    python3 scripts/eval_check.py --evals samples  # reads samples/
+Needs PyYAML. Run from the repo root:
+    python3 scripts/eval_check.py                       # reads evals/round-N/replies/*.md (N = 1 to 3)
+    python3 scripts/eval_check.py --evals samples/pass  # reads samples/pass/round-N/replies/*.md
+
+Every other file, including results and round-0, is ignored.
 
 Reply file format: a header block, then the required YAML schema.
 
@@ -35,12 +37,18 @@ emails, R9 same packet tag across a round and one reply per model per round. D3:
 option has every criterion exactly once (21 entries), each with only option, criterion, rating
 and reason: a whole-number rating from 1 to 5 and a one-line reason.
 D1: Option C is scored but marked conditional until the PMO hosting answer is recorded in
-status/STATUS.md. The script lists scores; it never selects an option.
-Files under a _rejected/ folder (failed replies, kept verbatim) are skipped.
+status/STATUS.md. Recommending C is a FAIL unless the packet records PMO hosting evidence: its one
+FS-01 row is labeled `verified` and its last cell starts "Evidence:" with text after it.
+The script lists scores; it never selects an option.
 Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
 """
 import argparse, csv, glob, os, re, sys
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("PyYAML is missing. Install it, then rerun. No reply was checked.")
 
 WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # D3, decided
@@ -49,13 +57,12 @@ RECOMMEND = OPTIONS | {"no_selection"}
 PACKET_VERSION = "v2-2026-11-24"   # not the git tag (packet_tag in the header)
 ENTRIES = len(OPTIONS) * len(WEIGHTS)
 FIELDS = {"option", "criterion", "rating", "reason"}
-LISTS = ("option_criterion_ratings", "claim_register")
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
 HOSTING_ROW = re.compile(r"^\|[ \t]*PMO hosting answer \(D1\)[ \t]*\|[ \t]*(\w*)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
 STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "status", "STATUS.md")
-REJECTED = "_rejected"   # folder of failed replies, skipped
+PACKET_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packet", "EVAL-001_*_Packet_v2_*.md")
+PACKET_HOSTING_ROW = re.compile(r"^\|[ \t]*FS-01[ \t]*\|[^|\n]*\|[ \t]*([^|\n]*?)[ \t]*\|[ \t]*([^|\n]*?)[ \t]*\|", re.M)
 CONFIDENCE = {"low", "medium", "high"}
-NO_REASON = {"", "|", "|-", "|+", ">", ">-", ">+"}   # empty, or a multi-line block instead of one line
 ID_PATTERNS = {
     "10-digit ID": re.compile(r"\b\d{10}\b"),
     "SSN-like": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -88,69 +95,89 @@ def yaml_block(body):
     return m.group(1) if m else body
 
 
-def parse_schema(block):
-    """Minimal parser for the EVAL-001 v2 schema: top-level scalars, the evaluator map and two lists of maps."""
-    top, evaluator, lists, dups = {}, {}, {k: [] for k in LISTS}, set()
-    section, cur = "", None
-    for raw in block.splitlines():
-        if not raw.strip() or raw.strip().startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip())
-        line = raw.strip()
-        if indent == 0 and not line.startswith("- "):
-            if ":" in line:
-                section, v = (x.strip() for x in line.split(":", 1))
-                if section in top:
-                    dups.add(section)
-                top[section] = strip(v)
-            cur = None
-            continue
-        if section in lists:
-            if line.startswith("- "):
-                cur = {}
-                lists[section].append(cur)
-                line = line[2:].strip()
-            if cur is not None and ":" in line:
-                k, v = (x.strip() for x in line.split(":", 1))
-                if k in cur:
-                    dups.add(f"{section} {k}")
-                cur[k] = strip(v)
-        elif section == "evaluator" and ":" in line:
-            k, v = line.split(":", 1)
-            evaluator[k.strip()] = strip(v)
-    return top, evaluator, lists, dups
+def duplicate_keys(node, seen=None):
+    """Repeated fields in a YAML node tree; safe_load would silently keep only the last."""
+    seen = set() if seen is None else seen
+    if node is None or id(node) in seen:
+        return set()
+    seen.add(id(node))
+    out = set()
+    if isinstance(node, yaml.MappingNode):
+        keys = [k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)]
+        out |= {k for k in keys if keys.count(k) > 1}
+        for k, v in node.value:
+            out |= duplicate_keys(k, seen) | duplicate_keys(v, seen)
+    elif isinstance(node, yaml.SequenceNode):
+        for v in node.value:
+            out |= duplicate_keys(v, seen)
+    return out
 
 
-def check_file(path):
+def load_reply(block, errs):
+    try:
+        data = yaml.safe_load(block)
+        dups = duplicate_keys(yaml.compose(block, Loader=yaml.SafeLoader))
+    except (yaml.YAMLError, ValueError, RecursionError) as e:
+        mark = getattr(e, "problem_mark", None)
+        where = f" at YAML line {mark.line + 1}" if mark else ""
+        errs.append(f"not valid YAML{where}")
+        return {}
+    if not isinstance(data, dict):
+        errs.append("reply is not a YAML mapping")
+        return {}
+    for k in sorted(dups):
+        errs.append(f"duplicate field '{k}'")
+    return data
+
+
+def text_of(v):
+    return v.strip() if isinstance(v, str) else ""
+
+
+def maps(data, key, errs):
+    v = data.get(key)
+    if not isinstance(v, list):
+        errs.append(f"{key} missing or not a list")
+        return []
+    if any(not isinstance(x, dict) for x in v):
+        errs.append(f"{key} has an entry that is not a mapping")
+    return [x if isinstance(x, dict) else {} for x in v]
+
+
+def check_file(path, c_evidence):
     errs, warns = [], []
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     hdr, body = parse_header(text)
     for k in ("model", "round", "packet_tag"):
         if not hdr.get(k):
             errs.append(f"header missing '{k}'")
-    top, evaluator, lists, dups = parse_schema(yaml_block(body))
-    items, claims = (lists[k] for k in LISTS)
-    for k in sorted(dups):
-        errs.append(f"duplicate field '{k}'")
-    if top.get("evaluation_id") != "EVAL-001":
-        errs.append("evaluation_id is not EVAL-001")
-    rec = top.get("recommended_option", "")
-    if rec not in RECOMMEND:
-        errs.append(f"recommended_option '{rec}' not in A/B/C/no_selection")
-    if evaluator.get("packet_version", "") != PACKET_VERSION:
-        errs.append(f"packet_version is not {PACKET_VERSION}")
-    if top.get("confidence", "") not in CONFIDENCE:
-        errs.append("confidence must be low, medium or high (R1)")
-    if NUMERIC_CONF.search(text):
-        errs.append("numeric confidence value found (R1)")
+    data = load_reply(yaml_block(body), errs)
     for label, pat in ID_PATTERNS.items():
         if pat.search(text):
             errs.append(f"{label} found (R7)")
+    if NUMERIC_CONF.search(text):
+        errs.append("numeric confidence value found (R1)")
+    if not data:
+        return hdr, "", {}, errs, warns
+    if data.get("evaluation_id") != "EVAL-001":
+        errs.append("evaluation_id is not EVAL-001")
+    rec = text_of(data.get("recommended_option"))
+    if rec not in RECOMMEND:
+        errs.append(f"recommended_option '{rec}' not in A/B/C/no_selection")
+    if rec == "C" and not c_evidence:
+        errs.append("recommends C without PMO hosting evidence in the packet (D1)")
+    evaluator = data.get("evaluator")
+    if not isinstance(evaluator, dict) or evaluator.get("packet_version") != PACKET_VERSION:
+        errs.append(f"packet_version is not {PACKET_VERSION}")
+    if text_of(data.get("confidence")) not in CONFIDENCE:
+        errs.append("confidence must be low, medium or high (R1)")
+    items = maps(data, "option_criterion_ratings", errs)
     if len(items) != ENTRIES:
         errs.append(f"option_criterion_ratings has {len(items)} entries, not {ENTRIES} (D3)")
     scores, seen = {}, set()
     for it in items:
-        cid, opt = it.get("criterion", ""), it.get("option", "")
+        cid, opt = text_of(it.get("criterion")), text_of(it.get("option"))
         if cid not in WEIGHTS:
             errs.append(f"unknown criterion '{cid}'")
             continue
@@ -160,27 +187,28 @@ def check_file(path):
         if (opt, cid) in seen:
             errs.append(f"{opt}/{cid}: duplicate")
         seen.add((opt, cid))
-        if it.get("reason", "") in NO_REASON:
+        reason = text_of(it.get("reason"))
+        if not reason or "\n" in reason:
             errs.append(f"{opt}/{cid}: one-line reason missing (D3)")
-        extra = sorted(set(it) - FIELDS)
+        extra = sorted(str(k) for k in set(it) - FIELDS)
         if extra:
             errs.append(f"{opt}/{cid}: extra field {','.join(extra)} (D3)")
-        try:
-            r = float(it.get("rating", ""))
-        except ValueError:
+        rating = it.get("rating")
+        if isinstance(rating, bool) or not isinstance(rating, (int, float)):
             errs.append(f"{opt}/{cid}: rating missing or not a number (D3)")
             continue
-        if not RATING_MIN <= r <= RATING_MAX:
-            errs.append(f"{opt}/{cid}: rating {r:g} outside {RATING_MIN} to {RATING_MAX} (D3)")
+        if not isinstance(rating, int):
+            errs.append(f"{opt}/{cid}: rating {rating} is not a whole number (D3)")
             continue
-        if r != int(r):
-            errs.append(f"{opt}/{cid}: rating {r:g} is not a whole number (D3)")
+        if not RATING_MIN <= rating <= RATING_MAX:
+            errs.append(f"{opt}/{cid}: rating {rating} outside {RATING_MIN} to {RATING_MAX} (D3)")
             continue
-        scores[(opt, cid)] = r
-    for n, c in enumerate(claims, 1):
-        if c.get("label", "") not in STATUSES:
+        scores[(opt, cid)] = rating
+    for n, c in enumerate(maps(data, "claim_register", errs), 1):
+        label = text_of(c.get("label"))
+        if label not in STATUSES:
             errs.append(f"claim {n}: label invalid (R6)")
-        elif c["label"] == "verified" and c.get("source", "") in NO_REASON:
+        elif label == "verified" and not text_of(c.get("source")):
             errs.append(f"claim {n}: verified without a source (R6)")
     for opt in sorted(OPTIONS):
         missing = [c for c in WEIGHTS if (opt, c) not in seen]
@@ -213,21 +241,35 @@ def option_c_status(path):
     return "conditional: awaiting PMO hosting"
 
 
+def packet_hosting_evidence(pattern):
+    """True only if exactly one packet has exactly one FS-01 row, labeled verified, with evidence."""
+    paths = glob.glob(pattern)
+    if len(paths) != 1:
+        return False
+    try:
+        with open(paths[0], encoding="utf-8") as fh:
+            found = PACKET_HOSTING_ROW.findall(fh.read())
+    except (OSError, UnicodeDecodeError):
+        return False
+    return len(found) == 1 and found[0][0].strip("`") == "verified" and bool(re.match(r"Evidence:\s*\S", found[0][1]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evals", default="evals")
     ap.add_argument("--out", default="dashboard")
     ap.add_argument("--status", default=STATUS_FILE)
+    ap.add_argument("--packet", default=PACKET_GLOB)
     a = ap.parse_args()
+    c_evidence = packet_hosting_evidence(a.packet)
     c_status = option_c_status(a.status)
-    files = sorted(glob.glob(os.path.join(a.evals, "**", "*.md"), recursive=True))
-    files = [f for f in files if REJECTED not in os.path.relpath(f, a.evals).split(os.sep)]
+    files = sorted(glob.glob(os.path.join(a.evals, "round-[1-3]", "replies", "*.md")))
     if not files:
-        print(f"No reply files under {a.evals}/")
+        print(f"No reply files under {a.evals}/round-N/replies/")
         return 1
     results, failed = [], False
     for f in files:
-        hdr, rec, scores, errs, warns = check_file(f)
+        hdr, rec, scores, errs, warns = check_file(f, c_evidence)
         results.append((f, hdr, rec, scores, errs, warns))
         failed |= bool(errs)
     by_reply = {}

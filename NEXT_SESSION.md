@@ -15,8 +15,8 @@ Written 2026-11-24.
 - eval_check.py accepts open_decision, and fails duplicate replies.
 - D3 decided and enforced: every option, every criterion, whole number 1 to 5, one-line reason.
 - D1 decided: C7 stays at 5%; Option C is scored but not selectable until the PMO hosting answer is recorded in status/STATUS.md.
-- D2 decided: Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report.
-- D4: ADR-009 approved for EVAL-001.
+- D2 decided: Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN.
+- D4: ADR-009 approved by Maj Ruiz for EVAL-001.
 - D7 decided: PMO hosting answer not needed for Round 1; the D1 gate stays.
 - D8: Maj Ruiz is the POC requester.
 

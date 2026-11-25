@@ -27,8 +27,8 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | D5 | Git name and email on commits | Repo owner name and email set; used on the initial commit | 2026-11-24 |
 | D3 | Rating scale and per-option field in schema | Every reply rates every option with a whole number from 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
 | D1 | C7 weight vs hard no-go for Option C | Conditional gate. C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. Decided by Robert | 2026-11-24 |
-| D2 | One document type list (canonicalizer spec vs ADR-010) | Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Spec and ADR-010 edits still to do in their own repos. Decided by Robert | 2026-11-24 |
-| D4 | ADR-009 approval | Approved for EVAL-001. Recorded by Robert | 2026-11-24 |
+| D2 | One document type list (canonicalizer spec vs ADR-010) | Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits still to do in their own repos. Decided by Robert | 2026-11-24 |
+| D4 | ADR-009 approval | Approved by Maj Ruiz for EVAL-001. Recorded by Robert, 2026-11-24 | 2026-11-24 |
 | D7 | Is the PMO hosting answer needed for Round 1? | No. Not blocking Round 1. The D1 gate on selecting Option C stays. Decided by Robert | 2026-11-24 |
 | D8 | POC requester | Maj Ruiz. Recorded by Robert | 2026-11-24 |
 

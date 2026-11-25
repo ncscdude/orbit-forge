@@ -10,8 +10,8 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 |---|---|---|
 | Packet v2 returned by ChatGPT | Open | Change requests sent 24 Nov |
 | Gemini Evidence Handoff received | Open | Not yet requested |
-| STATE.md dated status line after 12 Nov | Open | |
-| Repo guard passes | Not run | |
+| STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, branch d2-document-types, not yet merged) |
+| Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
 | Packet frozen and tagged | Blocked | Waits on the three above |
 | Round 1 complete (3 models) | Blocked | |
 | PMO hosting answer (D1) | Open | Not blocking Round 1 (D7) |

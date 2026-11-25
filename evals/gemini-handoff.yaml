@@ -1,0 +1,104 @@
+evidence_handoff:
+  evaluation_id: "EVAL-001"
+  produced_by: "Gemini project agent"
+  date: "2026-11-25"
+  history_covers: "2026-10-20 to 2026-11-17; known gaps: tenant build chat logs after 2026-11-12 (including the Step 6 / BF-001 pipeline incident and live tenant discovery execution S1-S11) are not present in the indexed project files."
+  steps:
+    - id: "STEP-1"
+      date: "2026-10-28"
+      requested: "Confirm existing DAF Ontology personnel objects and API names in Envision."
+      observed: "Confirmed existence of Airman/Guardian object and linked Academic Education (u0gjzvsc.academic-education), Duty (u0gjzvsc.duty), Airman/Guardian Training (u0gjzvsc.airman-training), and Decoration objects."
+      label: "verified"
+      source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (platforms/envision/mapping.yaml, 2026-10-28)"
+    - id: "STEP-2"
+      date: "2026-10-28"
+      requested: "Inspect Envision granular security policy builder conditions and operators in the tenant."
+      observed: "Granular policy builder offers Current user and Property conditions only; available operators are 'is equal to' and 'is included in' against a Property or a Constant; no related-object condition exists. Current user attributes include User ID, Group IDs, Markings, arbiter:dod-id, geoaxis:dodid, arbiter:uic, arbiter:assignment."
+      label: "verified"
+      source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, tenant_facts_confirmed_2026_10_28)"
+    - id: "STEP-3"
+      date: "2026-10-28"
+      requested: "Verify AIP Assist claim regarding related-object security policy conditions."
+      observed: "AIP Assist was wrong once about the related-object condition existing; checking in the tenant confirmed no related-object condition is available."
+      label: "verified"
+      source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml & platforms/envision/runbook.md, 2026-10-28)"
+    - id: "STEP-4"
+      date: "2026-10-28"
+      requested: "CheckAIP Assist responses on Workshop, custom widgets, Actions, AIP Logic, branching, and PII/ATO."
+      observed: "AIP Assist stated Workshop can embed custom React/TypeScript widgets (@osdk/widget.client-react), Actions log edits and support create-only objects, AIP Logic can query objects/call LLMs/apply Actions, branches support testing, and Envision IL5/6 ATO and PIA cover apps inside the platform via the PII Request Portal. Not yet verified by tenant build execution."
+      label: "assumption"
+      source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, 2026-10-28)"
+    - id: "STEP-5"
+      date: "2026-11-12"
+      requested: "Execute Phase A Discovery sessions (S1 to S5) and Phase B Foundation build sessions (S6 to S11) in Envision."
+      observed: "STATE.md records Phase A: Discovery as 'not started', last step done as 'Repo created; plans, specs and decisions recorded', and next step as 'Send the PMO email, then run session S1 inside AFNET'."
+      label: "verified"
+      source: "orbit-helios-gemini-export.txt (STATE.md, 2026-11-12 v0.8.0)"
+    - id: "STEP-6"
+      date: "unknown"
+      requested: "Step 6 tenant build / pipeline creation (referenced as bf001)."
+      observed: "unknown"
+      label: "unknown"
+      source: "not in project history"
+  bf001:
+    requested: "unknown (Step 6 incident is not present in the indexed project files or chat history)"
+    observed: "unknown (the list of created pipelines and incident details is not in the history)"
+    cause: "unknown"
+    current_state: "unknown"
+    label: "unknown"
+    source: "not in project history"
+    pipelines: []
+  capabilities:
+    - { id: "CAP-1", feature: "Ontology objects", observed: "Airman/Guardian, Academic Education (u0gjzvsc.academic-education), Duty (u0gjzvsc.duty), Airman/Guardian Training (u0gjzvsc.airman-training), and Decoration confirmed to exist. Evaluation (OPR/EPR), Unit, Position/Billet (UMD), SOI/endorsement (MyVector), Certifications (DAFLR), and SEI codes not yet located in Ontology Manager / Data Catalog. 12 custom orbit* object types are specified but not yet observed built in the tenant.", label: "verified", source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (platforms/envision/mapping.yaml)" }
+    - { id: "CAP-2", feature: "Action types", observed: "Edit mode 'By actions only' and create-only permissions for append-only logs are planned; 17 MVP Function-backed Actions are specified in spec/mvp-scope.yaml, but not yet observed wired in the tenant (S10 not started).", label: "proposal", source: "orbit-helios-gemini-export.txt (STATE.md, spec/mvp-scope.yaml, platforms/envision/runbook.md)" }
+    - { id: "CAP-3", feature: "Functions", observed: "TypeScript Functions repository (orbit-functions) in Code Repositories is planned for S9; not yet observed created or compiled in the tenant.", label: "proposal", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, STATE.md)" }
+    - { id: "CAP-4", feature: "Granular policies (conditions and operators)", observed: "Confirmed in tenant: builder offers Current user and Property conditions only; operators 'is equal to' and 'is included in' against a Property or Constant; no related-object condition. Current user attributes confirmed: User ID, Group IDs, Markings, arbiter:dod-id, geoaxis:dodid, arbiter:uic, arbiter:assignment. Nesting ANY/ALL condition groups and Group IDs list operators remain unverified open items.", label: "verified", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, tenant_facts_confirmed_2026_10_28)" }
+    - { id: "CAP-5", feature: "Workshop", observed: "AIP Assist stated Workshop is the main app builder; no Workshop pages have been observed built in the tenant yet (Phase D not started).", label: "assumption", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, STATE.md)" }
+    - { id: "CAP-6", feature: "Custom widgets", observed: "AIP Assist stated custom React/TypeScript widgets (@osdk/widget.client-react on Vite) can be embedded in Workshop; custom widget hosting awaits PMO confirmation and tenant testing.", label: "assumption", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, platforms/envision/runbook.md)" }
+    - { id: "CAP-7", feature: "OSDK or custom app hosting", observed: "Target architecture (ADR-001) proposes hosting ORBIT's React app on the OSDK inside Envision or on another accredited AFNET host; PMO hosting approval and OSDK availability in the tenant are unverified.", label: "open_decision", source: "orbit-helios-gemini-export.txt (ADR-001, platforms/envision/runbook.md)" }
+    - { id: "CAP-8", feature: "File upload and storage", observed: "Where uploaded documents are stored in Envision and whether uploads are allowed in the project are unverified and awaiting Envision PMO answer.", label: "open_decision", source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (platforms/envision/runbook.md)" }
+    - { id: "CAP-9", feature: "Branching", observed: "AIP Assist stated branches can be used for testing on small governed subsets of real data; not yet observed in tenant testing.", label: "assumption", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml)" }
+    - { id: "CAP-10", feature: "AIP and available models", observed: "AIP Assist stated AIP Logic can query objects, call an LLM, and apply Actions; specific available and PMO-approved models for PII in the tenant are unknown.", label: "unknown", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, platforms/envision/runbook.md)" }
+    - { id: "CAP-11", feature: "Audit logs", observed: "AIP Assist stated Actions record who, when, and which objects, and objects keep history; create-only orbitDecisionEvent objects are proposed in the spec, not yet observed in tenant execution.", label: "assumption", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, spec/data-model.yaml)" }
+  errors: []
+  settings:
+    - { id: "SET-1", setting: "edit_mode", value: "By actions only (specified in platforms/envision/mapping.yaml for the 12 new ORBIT object types)", label: "proposal", source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (platforms/envision/mapping.yaml)" }
+    - { id: "SET-2", setting: "marking", value: "Information: PII on the project folder; everything inherits it; Talent marking proposed on talent datasets and objects", label: "proposal", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, security/review-checklist.md)" }
+    - { id: "SET-3", setting: "groups", value: "8 groups proposed for Session S6 (orbit-admin, orbit-bmo-lead, orbit-board-president, orbit-panelist, orbit-board-recorder, orbit-assignments-officer, orbit-hq-viewer, orbit-career-planner); not yet created in tenant", label: "proposal", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, STATE.md)" }
+    - { id: "SET-4", setting: "policies", value: "Granular policies confirmed to support Current user and Property conditions with operators 'is equal to' and 'is included in' and no related-object condition; ORBIT object policies carrying seatedUserIds, voterId, and boardCertified are designed for S8", label: "verified", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, tenant_facts_confirmed_2026_10_28)" }
+    - { id: "SET-5", setting: "project_settings", value: "Function-backed Actions (TypeScript Functions repository orbit-functions) and generated writeback datasets specified; tenant execution at Phase A (not started)", label: "proposal", source: "orbit-helios-gemini-export.txt (platforms/envision/mapping.yaml, STATE.md)" }
+  file_gate:
+    - { id: "FG-1", item: "Document types", observed: "Specified in ADR-010 / spec and built in fictional demo reference (orbit-envision), but not observed built in the Envision tenant.", label: "proposal", source: "ncscdude_orbit-helios.pdf (ADR-010, spec/actions.yaml) & ncscdude_orbit-envision-DEMO.pdf" }
+    - { id: "FG-2", item: "PASS/WARN/FAIL gate", observed: "Specified in ADR-010 and spec/actions.yaml (receiveFile, routeFile, acceptFile) where PASS commits before lock, WARN waits for review, FAIL is rejected, and post-lock files force WARN; not observed built in the Envision tenant.", label: "proposal", source: "ncscdude_orbit-helios.pdf (ADR-010, spec/actions.yaml)" }
+    - { id: "FG-3", item: "00SRT sorting buffer", observed: "Specified in ADR-010 and spec/actions.yaml for uncommitted WARN files; not observed built in the Envision tenant.", label: "proposal", source: "ncscdude_orbit-helios.pdf (ADR-010, spec/actions.yaml)" }
+    - { id: "FG-4", item: "UNKNOWN catch-all type", observed: "Not shown in the Envision tenant history.", label: "unknown", source: "not in project history" }
+    - { id: "FG-5", item: "Health screen (screenHealthText)", observed: "Specified as a Function rule in spec/actions.yaml and ADR-010 to block free-text saves and reject flagged files; not observed built in the Envision tenant.", label: "proposal", source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (platforms/envision/mapping.yaml, spec/actions.yaml)" }
+  pmo:
+    - { id: "PMO-1", topic: "Hosting inside Envision or another AFNET host", answer: "unknown", label: "unknown", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, Waiting on others)" }
+    - { id: "PMO-2", topic: "Where uploaded documents are stored in Envision and whether uploads are allowed", answer: "unknown", label: "unknown", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, Waiting on others)" }
+    - { id: "PMO-3", topic: "Approved models for PII", answer: "unknown", label: "unknown", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, Waiting on others)" }
+    - { id: "PMO-4", topic: "ATO inheritance", answer: "unknown", label: "unknown", source: "orbit-helios-gemini-export.txt (platforms/envision/runbook.md, Waiting on others)" }
+  conflicts:
+    - { id: "CONF-1", side_a: "DECIDED states primary document types are SOI, ROPs, SURF, ARMS, PSDM; fallbacks are meeting, agenda, minutes, sop, checklist, report; catch-all is UNKNOWN; and an unknown type as the sole reason for FAIL is filed as UNKNOWN and waits as WARN in 00SRT.", side_b: "Repository ADR-010 and spec/actions.yaml state FAIL is always rejected and never reaches the record (without the UNKNOWN fallback exception), and the project skill instructions list document types as OPB, EPB, SURF, CDB, Decoration, Transcript, Other.", label: "verified", source: "ncscdude_orbit-helios.pdf (ADR-010, spec/actions.yaml) vs. prompt DECIDED and skill orbit-architect-vibe-coding-gemini" }
+    - { id: "CONF-2", side_a: "Prompt references Step 6 / bf001 pipeline creation incident as having occurred in the tenant.", side_b: "Repository STATE.md (as of 2026-11-12 v0.8.0) states Phase A: Discovery is 'not started' and only repo plans, specs, and decisions have been recorded.", label: "verified", source: "orbit-helios-gemini-export.txt (STATE.md) vs. prompt bf001 inquiry" }
+    - { id: "CONF-3", side_a: "ADR-001 (Accepted 2026-10-29) states ORBIT's own React app on the OSDK is the product and Workshop is a fallback only if the PMO allows no custom app.", side_b: "Discovery Session Primer in ncscdude_orbit-helios.pdf (platforms/envision/runbook.md) states 'Controls: Workshop front end only' in one section while stating 'Front end is ORBIT's own React app on the data adapter (the OSDK), per ADR-001' in another, and EVAL-001 reopens the choice between Options A, B, and C.", label: "verified", source: "orbit-helios-gemini-export.txt / ncscdude_orbit-helios.pdf (ADR-001, platforms/envision/runbook.md) & ORBIT_Helios_Multi_Model_Deployment_Reevaluation_Packet.txt" }
+  missing:
+    - { id: "MISS-1", gap: "Step 6 (BF-001) pipeline incident log and current state of pipelines in the tenant", needed: "Export or record the tenant pipeline list and Step 6 build log into the repository discovery files", owner: "builder" }
+    - { id: "MISS-2", gap: "Phase A Ontology & Data Catalog discovery (S1 to S5) for Evaluation, Unit, Position/UMD, MyVector SOI, DAFLR Certifications, and MilPDS SEI datasets", needed: "Run S1 to S5 in Ontology Manager and Data Catalog to record API names, primary keys, and join keys", owner: "builder" }
+    - { id: "MISS-3", gap: "Whether granular policy builder can nest ANY and ALL condition groups for orbitScore", needed: "Tenant test in Ontology Manager Security tab (compose granular policy and check for nested condition groups)", owner: "builder" }
+    - { id: "MISS-4", gap: "Which operator Group IDs offers against a list of groups in granular policies", needed: "Tenant test in Ontology Manager Security tab selecting Current user -> Group IDs", owner: "builder" }
+    - { id: "MISS-5", gap: "Whether Action submission criteria can compare a user attribute (arbiter:dod-id) with a property of an object parameter", needed: "Tenant test in Ontology Manager Action submission criteria builder", owner: "builder" }
+    - { id: "MISS-6", gap: "Whether builder role can create the 8 ORBIT security groups in Envision", needed: "Run Session S6 in Envision or submit group creation request to Envision PMO", owner: "builder" }
+    - { id: "MISS-7", gap: "Hosting approval for custom React app / custom Workshop widgets on Envision", needed: "Written hosting and OSDK/widget authorization decision", owner: "Envision PMO" }
+    - { id: "MISS-8", gap: "Whether file uploads are allowed in the Envision project and where uploaded files are stored", needed: "Written policy and storage mechanism decision for uploaded board files", owner: "Envision PMO" }
+    - { id: "MISS-9", gap: "Approved LLM models for PII in AIP Logic and ATO inheritance coverage", needed: "Written confirmation of approved models for PII and ATO inheritance scope", owner: "Envision PMO" }
+    - { id: "MISS-10", gap: "Screening uploaded documents for health information", needed: "Approval of health-screening design and rule enforcement on uploaded files", owner: "IA office / Gov Lead" }
+    - { id: "MISS-11", gap: "Whether exports (packet CSV, PSDM package) are allowed or view-only", needed: "Export authorization decision", owner: "AO" }
+    - { id: "MISS-12", gap: "Place of rollbackScoring in Round 2 (D6)", needed: "Decision on whether rollbackScoring is included in Round 2 workflow failure testing", owner: "Gov Lead / BMO Lead" }
+  sanitization:
+    withheld:
+      - "fictional candidate names, grades, units, PAS codes, and DoD IDs from demo seed files"
+      - "fictional board member and endorser personal names from demo seed files"
+      - "fictional SOI, evaluation, and chat summary text from demo seed files"
+      - "builder/developer personal name and email address"
+    checked: "yes"

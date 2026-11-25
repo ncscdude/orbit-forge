@@ -3,13 +3,12 @@
 Written 2026-11-25.
 
 ## Do first
-1. Privacy check: confirm orbit-forge is private, then search the unpushed files for names and IDs.
-2. Push main, then tag EVAL-001-v1 and push the tag.
-3. Round 1 in three fresh chats, frozen packet only. Save replies in evals/round-1/replies/. Run `python3 scripts/eval_check.py` (needs PyYAML).
+1. Confirm Gemini, ChatGPT and Grok are each available inside AFNET, and that PyYAML is installed there.
+2. Round 1 inside AFNET only, in three fresh chats, frozen packet only. Review each reply (docs/METHOD.md), then save it in evals/round-1/replies/. Run `python3 scripts/eval_check.py` (needs PyYAML).
 
 ## Then
-4. Decide D6 before Round 2 (rollbackScoring is outside the 17-Action MVP: keep it out, or extend scope by ADR).
-5. Update the Gemini project skill to the D2 document types (CONF-1). CONF-3 stays open for Round 3.
+3. Decide D6 before Round 2 (rollbackScoring is outside the 17-Action MVP: keep it out, or extend scope by ADR).
+4. Update the Gemini project skill to the D2 document types (CONF-1). CONF-3 stays open for Round 3.
 
 ## Done
 - Git identity set, private repo orbit-forge created, initial commit (f9bee7f) pushed.
@@ -20,6 +19,7 @@ Written 2026-11-25.
 - D2 spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - STATE.md dated line added in orbit-helios and guard run clean, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1).
 - Packet v2 (v2-2026-11-24) and the Gemini handoff are in packet/, 2026-11-25. eval_check.py matches packet v2.
+- Privacy check passed, main pushed and tag EVAL-001-v1 pushed on 312799a, 2026-11-25.
 - D4: ADR-009 approved by Maj Ruiz for EVAL-001.
 - D7 decided: PMO hosting answer not needed for Round 1; the D1 gate stays.
 - D8: Maj Ruiz is the POC requester.

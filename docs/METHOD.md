@@ -42,6 +42,8 @@ Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each
 
 EVAL-001 evaluators run inside AFNET only. The source export does not go to any model outside AFNET without a recorded release decision.
 
+Reply review: before a reply is saved in this repo, a human reads it for record data, names, IDs and tenant facts not cleared to leave AFNET. Check: the reply holds none. Fix: do not save it or edit it; rerun the model in a fresh chat on the same tag and record why.
+
 ## Option C gate (D1)
 
 C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. The answer is not needed for Round 1 (D7). The packet's FS-01 row is the only source; status/STATUS.md points to it. Record it there by setting the label to `verified` and starting the last cell "Evidence: Yes," or "Evidence: No," with the evidence. A recorded answer is a new packet version and a new tag, never an edit to a tagged packet; update the version in scripts/eval_check.py to match. Check: until FS-01 says Yes, the dashboard and report mark Option C "conditional: awaiting PMO hosting" (or "not selectable" on No), and a reply that recommends C is a FAIL. The script never selects an option (R2). Fix: get the PMO answer and have a human record it with evidence.
@@ -55,4 +57,4 @@ C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected
 
 ## Next step
 
-Privacy check, push, tag EVAL-001-v1, Round 1.
+Round 1, inside AFNET only.

@@ -12,8 +12,8 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | Gemini Evidence Handoff received | Closed | packet/gemini-handoff.yaml, with review notes in the packet, 2026-11-25 |
 | STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1) |
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
-| Packet frozen and tagged | Open | Next: privacy check, push, tag EVAL-001-v1 |
-| Round 1 complete (3 models) | Blocked | Waits on tag EVAL-001-v1 |
+| Packet frozen and tagged | Closed | Tag EVAL-001-v1 on 312799a, 2026-11-25 |
+| Round 1 complete (3 models) | Open | Next. Inside AFNET only |
 | PMO hosting answer (D1) | See packet FS-01 | Not blocking Round 1 (D7) |
 
 ## Open decisions
@@ -37,7 +37,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 |---|---|---|
 | K1 | PMO says a custom app cannot be hosted | Option A or B; C7 no-go |
 | K2 | Builder friction (Gemini step 6 created extra pipelines) | One-step build aid; log as BF-001 |
-| K3 | GitHub Actions may be blocked on AFNET | Script runs by hand |
+| K3 | GitHub Actions may be blocked on AFNET | Script runs by hand. Needs PyYAML; not yet confirmed on AFNET. If missing, run it on the personal side after the reply review |
 | K4 | Doc claims about Palantir do not match the tenant | R12 marks tenant items unverified |
 
 ## Blockers

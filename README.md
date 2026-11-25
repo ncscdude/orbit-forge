@@ -31,7 +31,7 @@ Reads evals/round-N/replies/, writes dashboard/EVAL-001-dashboard.csv and dashbo
 ## Flow
 1. Human freezes and tags the packet (EVAL-001-v1).
 2. Each model runs in a fresh chat with only the packet.
-3. Human saves each reply as evals/round-N/replies/<model>_round-N_<tag>.md.
+3. Human reviews each reply (docs/METHOD.md), then saves it as evals/round-N/replies/<model>_round-N_<tag>.md.
 4. Run the check. Read the report.
 5. Human decides and records it in orbit-helios as ADR-011.
 
@@ -42,5 +42,5 @@ Reads evals/round-N/replies/, writes dashboard/EVAL-001-dashboard.csv and dashbo
 `--out` keeps sample results out of dashboard/.
 
 ## Open items
-- Next: privacy check, push, tag EVAL-001-v1, Round 1. Packet v2 and the Gemini handoff are done (packet/).
+- Next: Round 1, inside AFNET only. PyYAML on AFNET is not yet confirmed. Packet v2 and the Gemini handoff are done (packet/).
 - Reply header (model, round, packet_tag) is added by you above the YAML.

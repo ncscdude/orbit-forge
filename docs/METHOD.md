@@ -44,7 +44,7 @@ C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected
 
 ## Open items
 
-- Document type list decided (D2, 2026-11-24). Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, branch d2-document-types, not yet merged).
+- Document type list decided (D2, 2026-11-24). Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).
 - Confirm whether the NN classifier follows R1. Unverified.
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
 - Packet v2 schema must carry the D3 fields: option, rating 1 to 5, reason.

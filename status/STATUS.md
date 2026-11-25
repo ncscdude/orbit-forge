@@ -10,7 +10,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 |---|---|---|
 | Packet v2 returned by ChatGPT | Open | Change requests sent 24 Nov |
 | Gemini Evidence Handoff received | Open | Not yet requested |
-| STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, branch d2-document-types, not yet merged) |
+| STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1) |
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
 | Packet frozen and tagged | Blocked | Waits on packet v2 and the Gemini Evidence Handoff |
 | Round 1 complete (3 models) | Blocked | |
@@ -27,7 +27,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | D5 | Git name and email on commits | Repo owner name and email set; used on the initial commit | 2026-11-24 |
 | D3 | Rating scale and per-option field in schema | Every reply rates every option with a whole number from 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
 | D1 | C7 weight vs hard no-go for Option C | Conditional gate. C7 keeps its 5% weight. Option C is scored in Round 1 but cannot be the selected option until the PMO hosting answer is recorded. Decided by Robert | 2026-11-24 |
-| D2 | One document type list (canonicalizer spec vs ADR-010) | Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, branch d2-document-types, not yet merged). Decided by Robert | 2026-11-24 |
+| D2 | One document type list (canonicalizer spec vs ADR-010) | Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN. Spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1). Decided by Robert | 2026-11-24 |
 | D4 | ADR-009 approval | Approved by Maj Ruiz for EVAL-001. Recorded by Robert, 2026-11-24 | 2026-11-24 |
 | D7 | Is the PMO hosting answer needed for Round 1? | No. Not blocking Round 1. The D1 gate on selecting Option C stays. Decided by Robert | 2026-11-24 |
 | D8 | POC requester | Maj Ruiz. Recorded by Robert | 2026-11-24 |
@@ -43,4 +43,4 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 ## Blockers
 - Gemini step-6 pipeline list not captured.
 - PMO answers outstanding: hosting (not blocking Round 1, D7), file storage, models for PII, ATO inheritance.
-- Done 2026-11-24, no longer a blocker: spec and ADR-010 updated to the D2 document type list in orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, branch d2-document-types, not yet merged).
+- Done 2026-11-24, no longer a blocker: spec and ADR-010 updated to the D2 document type list in orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, merged to main in a29d89d, PR #1).

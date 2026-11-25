@@ -7,7 +7,7 @@ Written 2026-11-24.
 2. Decide D6 (rollbackScoring is outside the 17-Action MVP: tell ChatGPT to mark the Round 2 rollback step as next increment, or extend scope by ADR). Send ChatGPT the change requests, including the D3 schema fields (option, whole-number rating 1 to 5, reason); get packet v2.
 
 ## Then
-3. Update the spec and ADR-010 to the D2 document type list in their own repos. Add STATE.md dated line in orbit-helios, run the guard, freeze, tag EVAL-001-v1.
+3. Add STATE.md dated line in orbit-helios, run the guard, freeze, tag EVAL-001-v1.
 4. Round 1 in three fresh chats. Save replies in evals/round-1. Run `python3 scripts/eval_check.py`.
 
 ## Done
@@ -16,6 +16,7 @@ Written 2026-11-24.
 - D3 decided and enforced: every option, every criterion, whole number 1 to 5, one-line reason.
 - D1 decided: C7 stays at 5%; Option C is scored but not selectable until the PMO hosting answer is recorded in status/STATUS.md.
 - D2 decided: Primary: SOI, ROPs, SURF, ARMS, PSDM (ADR-010 board types). Generic fallbacks: meeting, agenda, minutes, sop, checklist, report. Catch-all: UNKNOWN.
+- D2 spec and ADR-010 edits done 2026-11-24: orbit-helios `spec/data-model.yaml` and ADR-010 (commit d029ded, branch d2-document-types, not yet merged).
 - D4: ADR-009 approved by Maj Ruiz for EVAL-001.
 - D7 decided: PMO hosting answer not needed for Round 1; the D1 gate stays.
 - D8: Maj Ruiz is the POC requester.

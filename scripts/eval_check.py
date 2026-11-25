@@ -25,7 +25,8 @@ Reply file format: a header block, then the required YAML schema.
     ```
 
 Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
-emails, R9 same packet tag across a round. Names (R7) cannot be detected by script: review by hand.
+emails, R9 same packet tag across a round and one reply per model per round. Every option
+rated must have all criteria. Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
 """
 import argparse, csv, glob, os, re, sys
@@ -33,7 +34,7 @@ import argparse, csv, glob, os, re, sys
 WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
 RATING_MIN, RATING_MAX = 1, 5   # OPEN ITEM: packet schema says "rating: 0" with no scale. Confirm.
 OPTIONS = {"A", "B", "C"}
-STATUSES = {"verified", "assumption", "proposal", "unknown"}
+STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
 CONFIDENCE = {"low", "medium", "high"}
 ID_PATTERNS = {
     "10-digit ID": re.compile(r"\b\d{10}\b"),
@@ -140,7 +141,7 @@ def check_file(path):
     for opt in sorted({o for o, _ in scores}):
         missing = [c for c in WEIGHTS if (opt, c) not in scores]
         if missing:
-            warns.append(f"option {opt} missing {','.join(missing)}; excluded from totals")
+            errs.append(f"option {opt} missing {','.join(missing)}")
     return hdr, rec, scores, errs, warns
 
 
@@ -164,6 +165,16 @@ def main():
         hdr, rec, scores, errs, warns = check_file(f)
         results.append((f, hdr, rec, scores, errs, warns))
         failed |= bool(errs)
+    by_reply = {}
+    for res in results:
+        hdr = res[1]
+        if hdr.get("model") and hdr.get("round"):
+            by_reply.setdefault((hdr["model"].lower(), hdr["round"]), []).append(res)
+    for (model, rd), group in by_reply.items():
+        if len(group) > 1:
+            failed = True
+            for res in group:
+                res[4].append(f"duplicate reply: {len(group)} files for {model} round {rd} (R9)")
     tags = {}
     for f, hdr, *_ in results:
         tags.setdefault(hdr.get("round", "?"), set()).add(hdr.get("packet_tag", "?"))

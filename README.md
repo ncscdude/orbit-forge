@@ -5,7 +5,7 @@ Holds the EVAL-001 evaluation, the shared method (docs/METHOD.md), and the dashb
 ## Layout
 | Path | Holds |
 |---|---|
-| docs/METHOD.md | Shared rules R1 to R10, each with a check and a fix |
+| docs/METHOD.md | Shared rules R1 to R12, each with a check and a fix |
 | AGENTS.md | Rules every model and agent follows in this repo |
 | packet/ | Frozen EVAL-001 packet (add after tagging EVAL-001-v1) |
 | evals/round-1 .. round-3 | One verbatim reply file per model per round |
@@ -36,8 +36,10 @@ Reads evals/, writes dashboard/EVAL-001-dashboard.csv and dashboard/EVAL-001-rep
 5. Human decides and records it in orbit-helios as ADR-011.
 
 ## Self-test
-    python3 scripts/eval_check.py --evals samples/pass    # expect PASS
-    python3 scripts/eval_check.py --evals samples         # expect FAIL (planted: rating 9, numeric confidence, wrong tag)
+    python3 scripts/eval_check.py --evals samples/pass --out ../eval-selftest    # expect PASS
+    python3 scripts/eval_check.py --evals samples --out ../eval-selftest         # expect FAIL (planted: rating 9, numeric confidence, wrong tag, duplicate reply, missing criterion)
+
+`--out` keeps sample results out of dashboard/.
 
 ## Open items
 - Rating scale: the packet schema says `rating: 0` with no scale. Script assumes 1 to 5. Confirm before Round 1.

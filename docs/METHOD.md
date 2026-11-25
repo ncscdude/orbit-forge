@@ -45,4 +45,4 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 ## Next step
 
-Review R1 through R10, then commit to orbit-forge under docs/ as METHOD.md.
+Review R1 through R12 and close the open items above before the packet is frozen.

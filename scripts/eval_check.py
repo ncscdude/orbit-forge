@@ -18,24 +18,26 @@ Reply file format: a header block, then the required YAML schema.
     recommended_option: "B"
     confidence: "medium"
     criteria_assessment:
-      - option: "A"            # optional; defaults to recommended_option
+      - option: "A"            # required (D3)
         criterion_id: "C1"
-        rating: 4
+        rating: 4              # 1 to 5 (D3)
+        reason: "One line."    # required (D3)
         evidence_status: "assumption"
     ```
 
 Rules checked (docs/METHOD.md): R1 no numeric confidence, R6 fact labels, R7 no IDs or
-emails, R9 same packet tag across a round and one reply per model per round. Every option
-rated must have all criteria. Names (R7) cannot be detected by script: review by hand.
+emails, R9 same packet tag across a round and one reply per model per round. D3: every
+option has every criterion, each with a rating from 1 to 5 and a one-line reason. Names (R7) cannot be detected by script: review by hand.
 Exit code 0 = all files pass, 1 = at least one fail.
 """
 import argparse, csv, glob, os, re, sys
 
 WEIGHTS = {"C1": 25, "C2": 20, "C3": 15, "C4": 15, "C5": 10, "C6": 10, "C7": 5}
-RATING_MIN, RATING_MAX = 1, 5   # OPEN ITEM: packet schema says "rating: 0" with no scale. Confirm.
+RATING_MIN, RATING_MAX = 1, 5   # D3, decided
 OPTIONS = {"A", "B", "C"}
 STATUSES = {"verified", "assumption", "proposal", "open_decision", "unknown"}
 CONFIDENCE = {"low", "medium", "high"}
+NO_REASON = {"", "|", "|-", "|+", ">", ">-", ">+"}   # empty, or a multi-line block instead of one line
 ID_PATTERNS = {
     "10-digit ID": re.compile(r"\b\d{10}\b"),
     "SSN-like": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -116,32 +118,37 @@ def check_file(path):
             errs.append(f"{label} found (R7)")
     if not items:
         errs.append("no criteria_assessment items")
-    scores = {}
+    scores, seen = {}, set()
     for it in items:
-        cid, opt = it.get("criterion_id", ""), it.get("option", rec)
+        cid, opt = it.get("criterion_id", ""), it.get("option", "")
         if cid not in WEIGHTS:
             errs.append(f"unknown criterion_id '{cid}'")
             continue
         if opt not in OPTIONS:
-            errs.append(f"{cid}: option '{opt}' not in A/B/C")
+            errs.append(f"{cid}: option '{opt}' missing or not in A/B/C")
             continue
+        if (opt, cid) in seen:
+            errs.append(f"{opt}/{cid}: duplicate")
+        seen.add((opt, cid))
+        if it.get("reason", "") in NO_REASON:
+            errs.append(f"{opt}/{cid}: one-line reason missing (D3)")
+        if it.get("evidence_status", "") not in STATUSES:
+            errs.append(f"{opt}/{cid}: evidence_status invalid (R6)")
         try:
             r = float(it.get("rating", ""))
         except ValueError:
-            errs.append(f"{opt}/{cid}: rating not a number")
+            errs.append(f"{opt}/{cid}: rating missing or not a number (D3)")
             continue
         if not RATING_MIN <= r <= RATING_MAX:
-            errs.append(f"{opt}/{cid}: rating {r:g} outside {RATING_MIN} to {RATING_MAX}")
+            errs.append(f"{opt}/{cid}: rating {r:g} outside {RATING_MIN} to {RATING_MAX} (D3)")
             continue
-        if it.get("evidence_status", "") not in STATUSES:
-            errs.append(f"{opt}/{cid}: evidence_status invalid (R6)")
-        if (opt, cid) in scores:
-            errs.append(f"{opt}/{cid}: duplicate")
         scores[(opt, cid)] = r
-    for opt in sorted({o for o, _ in scores}):
-        missing = [c for c in WEIGHTS if (opt, c) not in scores]
-        if missing:
-            errs.append(f"option {opt} missing {','.join(missing)}")
+    for opt in sorted(OPTIONS):
+        missing = [c for c in WEIGHTS if (opt, c) not in seen]
+        if len(missing) == len(WEIGHTS):
+            errs.append(f"option {opt} missing (D3)")
+        elif missing:
+            errs.append(f"option {opt} missing {','.join(missing)} (D3)")
     return hdr, rec, scores, errs, warns
 
 

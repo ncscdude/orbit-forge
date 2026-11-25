@@ -20,7 +20,6 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 |---|---|---|---|
 | D1 | C7 weight vs hard no-go for Option C | Robert | Before freeze |
 | D2 | One document type list (canonicalizer spec vs ADR-010) | Robert | Before Round 2 |
-| D3 | Rating scale and per-option field in schema | Robert with ChatGPT | Before freeze |
 | D4 | ADR-009 approval | Maj Ruiz | Unscheduled |
 | D6 | rollbackScoring is not in the 17 MVP Actions. Keep it out of Round 2, or extend the MVP scope by ADR? | Robert | Before Round 2 |
 
@@ -28,6 +27,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | ID | Decision | Outcome | Closed |
 |---|---|---|---|
 | D5 | Git name and email on commits | Repo owner name and email set; used on the initial commit | 2026-11-24 |
+| D3 | Rating scale and per-option field in schema | Every reply rates every option 1 to 5 on each criterion, with a one-line reason. Decided by Robert | 2026-11-24 |
 
 ## Risks
 | ID | Risk | Mitigation |

@@ -37,11 +37,10 @@ Reads evals/, writes dashboard/EVAL-001-dashboard.csv and dashboard/EVAL-001-rep
 
 ## Self-test
     python3 scripts/eval_check.py --evals samples/pass --out ../eval-selftest    # expect PASS
-    python3 scripts/eval_check.py --evals samples --out ../eval-selftest         # expect FAIL (planted: rating 9, numeric confidence, wrong tag, duplicate reply, missing criterion)
+    python3 scripts/eval_check.py --evals samples --out ../eval-selftest         # expect FAIL (planted: rating 9, numeric confidence, wrong tag, duplicate reply, missing option, criterion, score or reason, score out of range)
 
 `--out` keeps sample results out of dashboard/.
 
 ## Open items
-- Rating scale: the packet schema says `rating: 0` with no scale. Script assumes 1 to 5. Confirm before Round 1.
-- Schema gives one rating per criterion, not per option. Script accepts an optional `option:` field per item. Add it to the required-output schema or Round 1 cannot be compared by option.
+- Packet v2 schema must match D3: every item has `option`, `rating` (1 to 5) and a one-line `reason`.
 - Reply header (model, round, packet_tag) is added by you above the YAML.

@@ -34,13 +34,17 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 **R12. Platform-first check.** Before proposing any build step, check current Palantir docs and release notes for a native capability that already does it. Cite the page and date. A native feature is a candidate, not a lock-in: ORBIT stays platform-agnostic (ADR-001). Docs show what Palantir offers, not what the enrollment has turned on, so tenant availability stays unverified until tested. Record each feature in research/palantir-capability-register.md. Check: each proposed step names a register row or says "no native feature found". Fix: search again and add the row.
 
+## Reply format (D3)
+
+Every reply rates every option (A, B, C) from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field. Check: scripts/eval_check.py gives FAIL for a missing option, a missing criterion score, a score outside 1 to 5, or a missing reason. Fix: keep the saved reply verbatim (R9) and rerun that model in a fresh chat on the same tag.
+
 ## Open items
 
 - Document type list: spec uses meeting, agenda, minutes, sop, checklist, report. ADR-010 starts from SOI, ROPs, SURF, ARMS, PSDM. Needs one list. Decision: Robert.
 - Confirm whether the NN classifier follows R1. Unverified.
 - AI 101 five-layer and PM ten-phase documents not yet read. Rules are paraphrase until checked.
 - ADR-009 needs Maj Ruiz approval.
-- Rating scale and per-option field missing from the packet schema. Script assumes 1 to 5 and an optional option field.
+- Packet v2 schema must carry the D3 fields: option, rating 1 to 5, reason.
 - C7 weight (5%) versus a hard no-go for Option C when the PMO hosting answer is missing. Decision: Robert.
 
 ## Next step

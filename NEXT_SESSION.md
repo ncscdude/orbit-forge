@@ -3,8 +3,8 @@
 Written 2026-11-25.
 
 ## Do first
-1. Confirm Gemini, ChatGPT and Grok are each available inside AFNET, and that PyYAML is installed there.
-2. Round 1 inside AFNET only, in three fresh chats, frozen packet v2.1 (tag EVAL-001-v2.1) only. Review each reply (docs/METHOD.md), then save it in evals/round-1/replies/. Run `python3 scripts/eval_check.py` (needs PyYAML).
+1. Confirm the evaluators listed in REVIEW.md (evals/round-1/) are each available, and that PyYAML is installed on AFNET.
+2. Round 1 by the evaluators listed in REVIEW.md, each in a fresh chat, frozen packet v2.1 (tag EVAL-001-v2.1) only. Review each reply (docs/METHOD.md), then save it in evals/round-1/replies/. Run `python3 scripts/eval_check.py` (needs PyYAML).
 
 ## Then
 3. Decide D6 before Round 2 (rollbackScoring is outside the 17-Action MVP: keep it out, or extend scope by ADR).

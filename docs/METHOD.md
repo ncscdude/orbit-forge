@@ -36,13 +36,15 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 ## Reply format (D3)
 
-Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field: 21 entries in `option_criterion_ratings`, each with exactly `option`, `criterion`, `rating` and `reason`. Fact labels go in `claim_register` (R6). Replies are saved in evals/round-N/replies/. Check: scripts/eval_check.py (needs PyYAML) gives FAIL for invalid YAML, a missing, extra or repeated field, a missing or duplicate rating, a score outside 1 to 5, a score that is not a whole number, a missing reason, the wrong packet_version, or a verified claim without a source. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check scores only evals/round-N/replies/ and gives FAIL for a reply elsewhere under evals/round-N/.
+Every reply rates every option (A, B, C) with a whole number from 1 to 5 on each criterion (C1 to C7), with a one-line reason in the `reason` field: 21 entries in `option_criterion_ratings`, each with exactly `option`, `criterion`, `rating` and `reason`. Fact labels go in `claim_register` (R6). Replies are saved in evals/round-N/replies/. The person saving the reply adds the header block (model, round, packet_tag, date) above the verbatim reply. The reply body is never edited. Check: scripts/eval_check.py (needs PyYAML) gives FAIL for invalid YAML, a missing, extra or repeated field, a missing or duplicate rating, a score outside 1 to 5, a score that is not a whole number, a missing reason, the wrong packet_version, or a verified claim without a source. Fix: a human moves the failed reply, verbatim, to evals/_rejected/ (R2), then reruns that model in a fresh chat on the same tag (R9). The check scores only evals/round-N/replies/ and gives FAIL for a reply elsewhere under evals/round-N/.
 
 ## Where evaluators run
 
-EVAL-001 evaluators run inside AFNET only. The source export does not go to any model outside AFNET without a recorded release decision.
+EVAL-001 Round 1 is run by the evaluators listed in REVIEW.md (evals/round-1/REVIEW.md), in the place listed there. The source export does not go to any model outside AFNET without a recorded release decision.
 
-Reply review: before a reply is saved in this repo, a human reads it for record data, names, IDs and tenant facts not cleared to leave AFNET. Check: the reply holds none. Fix: do not save it or edit it; rerun the model in a fresh chat on the same tag and record why.
+Two runs of one model family: two models of the same family may each run Round 1, in separate fresh chats, with a different model name in each header. The two runs are weighed as one non-independent evaluator. Check: REVIEW.md names both runs. Fix: add the missing run, or rerun in a fresh chat.
+
+Reply review: before a reply is saved in this repo, a human reads it for record data, names, IDs and tenant facts not cleared to leave AFNET. Approver and owner names that already appear in the v2.1 packet (for example "Maj Ruiz") are allowed. Any other person's name fails review. Check: the reply holds none, other than those allowed names. Fix: do not save it or edit it; rerun the model in a fresh chat on the same tag and record why.
 
 ## Option C gate (D1)
 
@@ -65,4 +67,4 @@ Every evaluator in a round receives the same packet revision and source export, 
 
 ## Next step
 
-Round 1, inside AFNET only.
+Round 1, by the evaluators listed in REVIEW.md.

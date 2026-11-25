@@ -4,7 +4,7 @@
 | Actor | Job | Authority |
 |---|---|---|
 | Gemini project agent | Tenant evidence handoff (sanitized) | Evidence only |
-| Gemini, ChatGPT, Grok (evaluators) | Score Options A, B, C from the frozen packet in fresh chats | Advisory |
+| The evaluators listed in REVIEW.md | Score Options A, B, C from the frozen packet in fresh chats | Advisory |
 | ChatGPT | Packet structure, schema, change logs | Advisory |
 | Claude | Spec and ADR consistency, repo files, check script | Advisory |
 | eval_check.py | Mechanical checks (R1, R6, R7 IDs, R9), dashboard rebuild | None; reports only |

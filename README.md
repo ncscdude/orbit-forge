@@ -42,5 +42,5 @@ Reads evals/round-N/replies/, writes dashboard/EVAL-001-dashboard.csv and dashbo
 `--out` keeps sample results out of dashboard/.
 
 ## Open items
-- Next: Round 1, inside AFNET only. PyYAML on AFNET is not yet confirmed. Packet v2.1 and the Gemini handoff are done (packet/).
+- Next: Round 1, by the evaluators listed in REVIEW.md (evals/round-1/). PyYAML on AFNET is not yet confirmed. Packet v2.1 and the Gemini handoff are done (packet/).
 - Reply header (model, round, packet_tag) is added by you above the YAML.

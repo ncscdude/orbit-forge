@@ -28,7 +28,7 @@ Three ways to build the MVP (one board, five roles, eight pages, seventeen Actio
 | B. Hybrid | Workshop for standard screens, custom widgets only where needed, agents advisory |
 | C. Custom React | Build ORBIT's own app that talks to the platform through the SDK |
 
-Three AI models score the options against a locked rubric. A human decides and records it as ADR-011.
+The evaluators listed in REVIEW.md score the options against a locked rubric. A human decides and records it as ADR-011.
 
 ## Rules that never bend (spec)
 - Real connected data only in production

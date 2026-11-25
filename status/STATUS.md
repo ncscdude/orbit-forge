@@ -13,7 +13,7 @@ Current: Discovery (EVAL-001 preparation). Production build: Phase A not started
 | STATE.md dated status line after 12 Nov | Closed | orbit-helios STATE.md, 2026-11-24 (commit ba93eeb, merged to main in a29d89d, PR #1) |
 | Repo guard passes | Closed | guard: clean, run by hand 2026-11-24 (orbit-helios commit ba93eeb) |
 | Packet frozen and tagged | Closed | Tag EVAL-001-v2.1, 2026-11-25. Replaces EVAL-001-v1 (312799a) for Round 1 |
-| Round 1 complete (3 models) | Open | Next. Inside AFNET only |
+| Round 1 complete (the evaluators listed in REVIEW.md) | Open | Next. Grok skipped for Round 1: not working on AFNET (Robert, 2026-11-25). Gemini reply restored with header; ChatGPT and claude-opus replies rejected, rerun on EVAL-001-v2.1 (evals/round-1/REVIEW.md) |
 | PMO hosting answer (D1) | See packet FS-01 | Not blocking Round 1 (D7) |
 | PMO custom Workshop widget authorization | See packet FS-13 | Not blocking Round 1 |
 

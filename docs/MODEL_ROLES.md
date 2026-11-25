@@ -1,6 +1,6 @@
 # MODEL_ROLES.md: who does what
 
-Version 0.1 · 2026-11-24. Roles change the job, never the facts. All models read the same frozen packet and the same files in this repo (R10). EVAL-001 evaluators run inside AFNET only.
+Version 0.1 · 2026-11-24. Roles change the job, never the facts. All models read the same frozen packet and the same files in this repo (R10). EVAL-001 Round 1 is run by the evaluators listed in REVIEW.md (evals/round-1/REVIEW.md), in the place listed there.
 
 | Actor | Job | Does not do |
 |---|---|---|
@@ -8,6 +8,7 @@ Version 0.1 · 2026-11-24. Roles change the job, never the facts. All models rea
 | Gemini (evaluator) | Round 1 in a fresh chat with the frozen packet only | Use project memory |
 | ChatGPT | Packet structure, rubric and schema consistency, change logs | Decide |
 | Claude | Spec and ADR consistency; checks other models' output against the ADRs; builds repo files and the check script | Decide. Does not see tenant screens. |
+| Claude (evaluator) | Round 1 non-independent evaluator, claude.ai, outside AFNET, fresh chat, released files only (evals/round-1/REVIEW.md) | Use project memory. Read others' replies before saving its own |
 | Grok | Round 1 independent evaluator | Read others' replies before saving its own |
 | Check script | Mechanical rules: R1, R6, R7 (IDs), R9 | Judge quality |
 | Auditor agent (later) | Checks that rules were followed and nothing drifted | Pick a winner. Not defined yet. |

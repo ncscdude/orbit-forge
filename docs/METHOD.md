@@ -20,7 +20,7 @@ Every rule has a **Check** (pass or fail) and a **Fix** (what to do on fail). Ru
 
 **R5. Do-not-build list first.** Every spec states what is out of scope before what is in scope. If it is not listed, do not build it. Check: spec has a do-not-build section. Fix: add it before any code.
 
-**R6. Label every fact.** Verified (with source), assumption, or unverified. Never guess a number, date or name. Check: each fact has a source or a label. Fix: mark unverified or remove.
+**R6. Label every fact.** Verified (with source), assumption, proposal, open_decision or unknown. Never guess a number, date or name. Check: each fact has a source or a label. Fix: mark unknown or remove.
 
 **R7. Structural test values only.** Tests use IDs and numbers, no names or real data. Check: grep tests for names. Fix: replace with IDs.
 

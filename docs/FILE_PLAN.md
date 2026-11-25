@@ -17,7 +17,6 @@ Version 0.1 · 2026-11-24 · Draft
 | Header | canon filename and register row | front matter: model, round, packet_tag, date |
 | Check | canon tests (29 of 29 at v3.1) | scripts/eval_check.py |
 | File by rule | category folders | evals/round-1, round-2, round-3 |
-| Hold for human | sorting buffer | WARN row in dashboard/EVAL-001-report.md |
 | Log | central shared log | dashboard/EVAL-001-report.md and git history |
 | Learn | learn script, 90% gate | new test or sample under samples/ |
 

@@ -9,7 +9,7 @@ Full rules with checks and fixes: [docs/METHOD.md](../METHOD.md). Plain-language
 | R3 | Audit every change | Each DecisionEvent has actor, time, before, after |
 | R4 | One slice, one failure mode | Build the file gate before the dashboard |
 | R5 | Do-not-build list first | No icon libraries, no web fonts, no unrequested screens |
-| R6 | Label every fact | verified, assumption, proposal, unknown |
+| R6 | Label every fact | verified (with source), assumption, proposal, open_decision, unknown |
 | R7 | Test with IDs and numbers only | BR-1, 7.5 |
 | R8 | Corrections become tests | Fix a miss, add a test row |
 | R9 | Independent rounds | Fresh chat, frozen packet |

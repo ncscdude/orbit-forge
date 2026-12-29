@@ -1,6 +1,6 @@
 # orbit-forge
 
-Holds the EVAL-001 evaluation, the shared method (docs/METHOD.md), and the dashboard for the ORBIT Helios deployment decision. Production specs stay in orbit-helios. Nothing here changes a spec or ADR.
+ORBIT Forge holds the EVAL-001 evaluation, the shared method (docs/METHOD.md) and the deployment decision dashboard. Production specs are currently in orbit-helios (private) and will move here. Nothing here changes a spec or ADR.
 
 ## Layout
 | Path | Holds |
